@@ -1,0 +1,52 @@
+
+name: Build Ferrovale Android
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'FerrovaleAndroid.zip'
+      - '.github/workflows/android.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Baixar código
+        uses: actions/checkout@v4
+
+      - name: Configurar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Configurar Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Configurar Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Instalar ferramentas
+        run: |
+          sdkmanager "platforms;android-35" \
+            "build-tools;35.0.0" \
+            "ndk;27.2.12479018" \
+            "cmake;3.22.1"
+
+      - name: Extrair projeto
+        run: unzip -o FerrovaleAndroid.zip
+
+      - name: Compilar APK
+        working-directory: FerrovaleAndroid
+        run: gradle assembleRelease
+
+      - name: Salvar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Ferrovale-APK
+          path: FerrovaleAndroid/app/build/outputs/apk/release/*.apk
+          if-no-files-found: error

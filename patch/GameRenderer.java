@@ -180,6 +180,34 @@ final class GameRenderer implements GLSurfaceView.Renderer {
         drawBox(-1,.62f,-6,10.4f,.10f,1.22f,.08f,.09f,.09f);
         drawBox(4.25f,.88f,-6,.18f,.55f,1.22f,.82f,.58f,.12f);
 
+        // Acabamento visual: painéis rebaixados, parafusos e grelhas de ventilação
+        // Mineradora: painel de manutenção frontal e reforços metálicos
+        drawBox(-5.0f,1.35f,-8.345f,.82f,.52f,.045f,.12f,.15f,.16f);
+        drawBox(-5.0f,1.35f,-8.315f,.68f,.38f,.025f,.24f,.29f,.30f);
+        for(int row=0;row<3;row++){
+            drawBox(-5.0f,1.10f+row*.16f,-8.292f,.48f,.035f,.018f,.08f,.10f,.11f);
+        }
+        for(int side=-1;side<=1;side+=2){
+            drawCylinder(-5.0f+side*.48f,1.66f,-8.30f,.055f,.045f,.78f,.80f,.78f,8);
+            drawCylinder(-5.0f+side*.48f,1.04f,-8.30f,.055f,.045f,.78f,.80f,.78f,8);
+        }
+        // Triturador: reforços de canto e grelha de ventilação do motor
+        for(int side=-1;side<=1;side+=2){
+            drawBox(1.0f+side*1.28f,1.55f,-9.285f,.12f,1.55f,.08f,.12f,.14f,.14f);
+        }
+        drawBox(2.85f,1.35f,-10.535f,.58f,.42f,.055f,.10f,.12f,.13f);
+        for(int vent=0;vent<4;vent++){
+            drawBox(2.85f,1.20f+vent*.10f,-10.495f,.42f,.025f,.025f,.58f,.62f,.62f);
+        }
+        // Forno: moldura externa, placas de blindagem e parafusos
+        drawBox(5.0f,1.55f,-8.515f,1.82f,1.65f,.10f,.14f,.16f,.17f);
+        drawBox(5.0f,1.55f,-8.455f,1.58f,1.40f,.035f,.34f,.37f,.37f);
+        drawBox(5.0f,2.40f,-8.425f,1.88f,.12f,.08f,.72f,.55f,.13f);
+        for(int side=-1;side<=1;side+=2){
+            drawCylinder(5.0f+side*.78f,2.22f,-8.39f,.055f,.05f,.78f,.80f,.78f,8);
+            drawCylinder(5.0f+side*.78f,.88f,-8.39f,.055f,.05f,.78f,.80f,.78f,8);
+        }
+
         // Indicadores de operação e mecanismo hidráulico animado da mineradora
         float machineTime=now/1_000_000_000f;
         float beaconPulse=.55f+.45f*(float)Math.sin(machineTime*5.0f);

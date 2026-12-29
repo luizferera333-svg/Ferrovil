@@ -33,7 +33,9 @@ final class GameRenderer implements GLSurfaceView.Renderer {
             "vec3 fresnelSchlick(float hv,vec3 F0){return F0+(1.0-F0)*pow(1.0-hv,5.0);}\n"+
             "void main(){vec3 N=normalize(cross(dFdx(vWorld),dFdy(vWorld)));N=faceforward(N,normalize(uCamera-vWorld),N);\n"+
             "float grain=hash31(floor(vWorld*vec3(31.0,47.0,31.0)));float broad=sin(vWorld.x*2.1+sin(vWorld.z*1.7))*sin(vWorld.y*3.0+vWorld.z);\n"+
-            "vec3 albedo=uColor.rgb*(.91+.10*grain+.025*broad);\n            "if(distance(uColor.rgb,vec3(.24,.32,.23))<.055){float slope=1.0-max(N.y,0.0);float high=smoothstep(5.0,17.0,vWorld.y);float dry=smoothstep(28.0,75.0,abs(vWorld.x)+abs(vWorld.z)*.35);vec3 grass=mix(vec3(.24,.34,.20),vec3(.34,.37,.22),dry);vec3 soil=vec3(.34,.27,.18);vec3 stone=vec3(.36,.36,.34);albedo=mix(grass,soil,smoothstep(.12,.48,slope)*.72);albedo=mix(albedo,stone,smoothstep(.38,.72,slope)*.82);albedo=mix(albedo,vec3(.39,.39,.36),high*.48);albedo*=.91+.10*grain+.025*broad;}\n            "float rough=clamp(uRoughness+.08*(grain-.5),.08,.98);\n"+
+            "vec3 albedo=uColor.rgb*(.91+.10*grain+.025*broad);\n"+
+            "if(distance(uColor.rgb,vec3(.24,.32,.23))<.055){float slope=1.0-max(N.y,0.0);float high=smoothstep(5.0,17.0,vWorld.y);float dry=smoothstep(28.0,75.0,abs(vWorld.x)+abs(vWorld.z)*.35);vec3 grass=mix(vec3(.24,.34,.20),vec3(.34,.37,.22),dry);vec3 soil=vec3(.34,.27,.18);vec3 stone=vec3(.36,.36,.34);albedo=mix(grass,soil,smoothstep(.12,.48,slope)*.72);albedo=mix(albedo,stone,smoothstep(.38,.72,slope)*.82);albedo=mix(albedo,vec3(.39,.39,.36),high*.48);albedo*=.91+.10*grain+.025*broad;}\n"+
+            "float rough=clamp(uRoughness+.08*(grain-.5),.08,.98);\n"+
             "vec3 V=normalize(uCamera-vWorld);vec3 F0=mix(vec3(.04),albedo,uMetallic);vec3 Lo=vec3(0.0);\n"+
             "vec3 lightDir=normalize(vec3(-.45,.82,.36));vec3 H=normalize(V+lightDir);float nl=max(dot(N,lightDir),0.0);float nv=max(dot(N,V),.001);\n"+
             "float D=distributionGGX(N,H,rough);float G=geometrySchlick(nv,rough)*geometrySchlick(nl,rough);vec3 F=fresnelSchlick(max(dot(H,V),0.0),F0);\n"+

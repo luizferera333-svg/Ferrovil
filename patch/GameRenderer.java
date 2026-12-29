@@ -340,9 +340,8 @@ final class GameRenderer implements GLSurfaceView.Renderer {
         for(int segment=0;segment<8;segment++){
             float cz=-69.5f+segment*4.4f;
             float floor=height(-58f,cz);
-            drawBox(-58f,floor+2.05f,cz,.72f,4.1f,4.65f,.25f,.27f,.25f);
-            drawBox(-54.95f,floor+2.05f,cz,6.1f,.62f,4.65f,.29f,.30f,.28f);
-            drawBox(-61.05f,floor+2.05f,cz,6.1f,.62f,4.65f,.29f,.30f,.28f);
+            drawBox(-54.95f,floor+2.05f,cz,.62f,4.1f,4.65f,.29f,.30f,.28f);
+            drawBox(-61.05f,floor+2.05f,cz,.62f,4.1f,4.65f,.29f,.30f,.28f);
             drawBox(-58f,floor+4.15f,cz,6.5f,.72f,4.65f,.20f,.22f,.21f);
             if(segment%2==0){
                 float glow=.72f+.18f*(float)Math.sin(now/700000000.0+segment);

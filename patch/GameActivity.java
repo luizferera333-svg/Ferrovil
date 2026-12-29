@@ -3,6 +3,7 @@ package com.ferrovale.game;
 import android.app.Activity;
 import android.graphics.Color;
 import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
 import android.opengl.GLSurfaceView;
 import android.os.Bundle;
 import android.view.Gravity;
@@ -31,47 +32,84 @@ public final class GameActivity extends Activity {
     private TextView text(String value, int size) {
         TextView t=new TextView(this); t.setText(value); t.setTextColor(Color.WHITE); t.setTextSize(size); t.setGravity(Gravity.CENTER); return t;
     }
+    private GradientDrawable shape(int color,int stroke){
+        GradientDrawable d=new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{0xFF26383A,0xFF10191B});
+        d.setCornerRadius(22); d.setStroke(2,stroke); return d;
+    }
+    private TextView label(String value,int size,int color){
+        TextView t=text(value,size);t.setTextColor(color);return t;
+    }
+    private void styleButton(Button b,boolean primary){
+        b.setAllCaps(false);b.setTextSize(15);b.setTypeface(Typeface.DEFAULT,Typeface.BOLD);
+        b.setTextColor(primary?0xFF10191B:Color.WHITE);
+        GradientDrawable d=new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
+            primary?new int[]{0xFFFFC34D,0xFFE28A24}:new int[]{0xFF34494B,0xFF243437});
+        d.setCornerRadius(16);d.setStroke(2,primary?0xFFFFD77D:0xFF52696A);b.setBackground(d);
+        b.setElevation(5);
+    }
     private void showMenu() {
         root.removeAllViews();
-        LinearLayout panel=new LinearLayout(this); panel.setOrientation(LinearLayout.VERTICAL); panel.setGravity(Gravity.CENTER); panel.setPadding(34,30,34,30); panel.setBackgroundColor(0xEE101A1C);
-        TextView logo=text("FERROVALE",36); logo.setTypeface(Typeface.DEFAULT,Typeface.BOLD); logo.setLetterSpacing(.16f);
-        TextView sub=text("FRONTIER INDUSTRIES  //  BUILD 0.2",11); sub.setTextColor(0xFF9BB7B0);
+        root.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,
+            new int[]{0xFF263B3D,0xFF101719,0xFF080D0F}));
+        LinearLayout panel=new LinearLayout(this);panel.setOrientation(LinearLayout.VERTICAL);
+        panel.setGravity(Gravity.CENTER);panel.setPadding(28,34,28,30);panel.setBackground(shape(0xEE101A1C,0xFF52696A));
+        TextView mark=label("F  /  INDUSTRIAL FRONTIER",11,0xFFFFC34D);
+        mark.setLetterSpacing(.18f);
+        TextView logo=text("FERROVALE",37);logo.setTypeface(Typeface.DEFAULT,Typeface.BOLD);logo.setLetterSpacing(.12f);
+        TextView sub=label("EXPEDIÇÃO  •  SETOR 01",12,0xFF9FB7B2);sub.setLetterSpacing(.14f);
+        View line=new View(this);line.setBackgroundColor(0xFF657777);
         TextView desc=text("Construa. Extraia. Automatize.",16);
-        Button play=new Button(this); play.setText("INICIAR EXPEDIÇÃO"); play.setOnClickListener(v->startGame());
-        Button settings=new Button(this); settings.setText("CONFIGURAÇÕES"); settings.setOnClickListener(v->showSettings());
-        TextView foot=text("ALPHA DE DESENVOLVIMENTO • PROGRESSO NÃO SALVO",10); foot.setTextColor(0xFF81918D);
-        panel.addView(logo); panel.addView(sub); panel.addView(desc); panel.addView(play,new LinearLayout.LayoutParams(-1,60)); panel.addView(settings,new LinearLayout.LayoutParams(-1,54)); panel.addView(foot);
-        FrameLayout.LayoutParams p=new FrameLayout.LayoutParams(-1,-2,Gravity.CENTER); p.setMargins(28,0,28,0); root.addView(panel,p);
+        TextView detail=label("Uma nova fronteira industrial espera por você.",12,0xFFB4C2BE);
+        Button play=new Button(this);play.setText("▶   INICIAR EXPEDIÇÃO");styleButton(play,true);play.setOnClickListener(v->startGame());
+        Button settings=new Button(this);settings.setText("⚙   CONFIGURAÇÕES");styleButton(settings,false);settings.setOnClickListener(v->showSettings());
+        TextView foot=label("VERSÃO ALPHA 0.3  •  PROGRESSO NÃO SALVO",9,0xFF81918D);
+        panel.addView(mark);panel.addView(logo);panel.addView(sub);
+        LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,2);lp.setMargins(18,22,18,18);panel.addView(line,lp);
+        panel.addView(desc);panel.addView(detail);
+        LinearLayout.LayoutParams bp=new LinearLayout.LayoutParams(-1,58);bp.setMargins(0,28,0,10);panel.addView(play,bp);
+        LinearLayout.LayoutParams sp=new LinearLayout.LayoutParams(-1,54);sp.setMargins(0,0,0,22);panel.addView(settings,sp);
+        panel.addView(foot);
+        FrameLayout.LayoutParams p=new FrameLayout.LayoutParams(-1,-2,Gravity.CENTER);p.setMargins(22,0,22,0);root.addView(panel,p);
     }
     private void showSettings() {
-        root.removeAllViews(); LinearLayout panel=new LinearLayout(this); panel.setOrientation(1); panel.setGravity(Gravity.CENTER); panel.setPadding(28,28,28,28); panel.setBackgroundColor(0xEE101A1C);
-        panel.addView(text("CONFIGURAÇÕES",25)); panel.addView(text("Qualidade gráfica: ALTA (experimental)",15)); panel.addView(text("Controles: lado esquerdo movimenta • lado direito câmera",13));
-        Button back=new Button(this); back.setText("VOLTAR"); back.setOnClickListener(v->showMenu()); panel.addView(back);
-        FrameLayout.LayoutParams p=new FrameLayout.LayoutParams(-1,-2,Gravity.CENTER); p.setMargins(24,0,24,0); root.addView(panel,p);
+        root.removeAllViews();
+        LinearLayout panel=new LinearLayout(this);panel.setOrientation(1);panel.setGravity(Gravity.CENTER);
+        panel.setPadding(28,30,28,30);panel.setBackground(shape(0xEE101A1C,0xFF52696A));
+        TextView title=text("CONFIGURAÇÕES",25);title.setTypeface(Typeface.DEFAULT,Typeface.BOLD);
+        panel.addView(title);panel.addView(label("QUALIDADE GRÁFICA",11,0xFFFFC34D));
+        panel.addView(text("Alta (experimental)",16));
+        panel.addView(label("CONTROLES",11,0xFFFFC34D));
+        panel.addView(text("Lado esquerdo: movimentação\nLado direito: câmera",14));
+        Button back=new Button(this);back.setText("VOLTAR AO MENU");styleButton(back,false);
+        LinearLayout.LayoutParams bp=new LinearLayout.LayoutParams(-1,54);bp.setMargins(0,26,0,0);panel.addView(back,bp);
+        back.setOnClickListener(v->showMenu());
+        FrameLayout.LayoutParams p=new FrameLayout.LayoutParams(-1,-2,Gravity.CENTER);p.setMargins(22,0,22,0);root.addView(panel,p);
     }
     private void startGame() {
-        root.removeAllViews(); surface=new GameSurface(); root.addView(surface);
-        hud=text("FERROVALE  //  SETOR 01\nArraste à esquerda para andar • à direita para olhar",12); hud.setGravity(Gravity.TOP|Gravity.LEFT); hud.setPadding(20,18,20,18); hud.setBackgroundColor(0x66091416);
+        root.removeAllViews();surface=new GameSurface();root.addView(surface);
+        hud=text("FERROVALE  //  SETOR 01\nArraste à esquerda para andar • à direita para olhar",12);
+        hud.setGravity(Gravity.TOP|Gravity.LEFT);hud.setPadding(20,18,20,18);hud.setBackgroundColor(0x66091416);
         root.addView(hud,new FrameLayout.LayoutParams(-1,-2,Gravity.TOP));
-        TextView pause=text("Ⅱ",24); pause.setBackgroundColor(0x99091416); FrameLayout.LayoutParams pp=new FrameLayout.LayoutParams(58,58,Gravity.RIGHT|Gravity.TOP); pp.setMargins(0,12,12,0); root.addView(pause,pp); pause.setOnClickListener(v->showMenu());
-        root.setOnTouchListener((v,e)->handleTouch(v,e));
+        TextView pause=text("Ⅱ",24);pause.setBackgroundColor(0x99091416);
+        FrameLayout.LayoutParams pp=new FrameLayout.LayoutParams(58,58,Gravity.RIGHT|Gravity.TOP);pp.setMargins(0,12,12,0);root.addView(pause,pp);
+        pause.setOnClickListener(v->showMenu());root.setOnTouchListener((v,e)->handleTouch(v,e));
     }
     private boolean handleTouch(View v, MotionEvent e) {
-        int action=e.getActionMasked(), index=e.getActionIndex(), id=e.getPointerId(index), w=v.getWidth();
-        if(action==MotionEvent.ACTION_DOWN || action==MotionEvent.ACTION_POINTER_DOWN) {
-            float x=e.getX(index), y=e.getY(index);
-            if(x<w*.48f && leftPointer==-1) { leftPointer=id; leftStartX=x; leftStartY=y; }
-            else if(rightPointer==-1) { rightPointer=id; rightLastX=x; rightLastY=y; }
-        } else if(action==MotionEvent.ACTION_MOVE) {
-            for(int i=0;i<e.getPointerCount();i++) { int pid=e.getPointerId(i); float x=e.getX(i),y=e.getY(i);
-                if(pid==leftPointer) { moveX=clamp((x-leftStartX)/105f); moveY=clamp((y-leftStartY)/105f); }
-                if(pid==rightPointer) { lookX+=(x-rightLastX)*.0045f; lookY-=(y-rightLastY)*.0045f; rightLastX=x; rightLastY=y; }
+        int action=e.getActionMasked(),index=e.getActionIndex(),id=e.getPointerId(index),w=v.getWidth();
+        if(action==MotionEvent.ACTION_DOWN||action==MotionEvent.ACTION_POINTER_DOWN){
+            float x=e.getX(index),y=e.getY(index);
+            if(x<w*.48f&&leftPointer==-1){leftPointer=id;leftStartX=x;leftStartY=y;}
+            else if(rightPointer==-1){rightPointer=id;rightLastX=x;rightLastY=y;}
+        }else if(action==MotionEvent.ACTION_MOVE){
+            for(int i=0;i<e.getPointerCount();i++){int pid=e.getPointerId(i);float x=e.getX(i),y=e.getY(i);
+                if(pid==leftPointer){moveX=clamp((x-leftStartX)/105f);moveY=clamp((y-leftStartY)/105f);}
+                if(pid==rightPointer){lookX+=(x-rightLastX)*.0045f;lookY-=(y-rightLastY)*.0045f;rightLastX=x;rightLastY=y;}
             }
-        } else if(action==MotionEvent.ACTION_POINTER_UP || action==MotionEvent.ACTION_UP || action==MotionEvent.ACTION_CANCEL) {
-            if(id==leftPointer || action==MotionEvent.ACTION_CANCEL) { leftPointer=-1; moveX=moveY=0; }
-            if(id==rightPointer || action==MotionEvent.ACTION_CANCEL) rightPointer=-1;
+        }else if(action==MotionEvent.ACTION_POINTER_UP||action==MotionEvent.ACTION_UP||action==MotionEvent.ACTION_CANCEL){
+            if(id==leftPointer||action==MotionEvent.ACTION_CANCEL){leftPointer=-1;moveX=moveY=0;}
+            if(id==rightPointer||action==MotionEvent.ACTION_CANCEL)rightPointer=-1;
         }
-        if(surface!=null) surface.setInput(moveX,moveY,lookX,lookY); return true;
+        if(surface!=null)surface.setInput(moveX,moveY,lookX,lookY);return true;
     }
     private static float clamp(float x){return Math.max(-1f,Math.min(1f,x));}
     @Override protected void onPause(){super.onPause();if(surface!=null)surface.onPause();}

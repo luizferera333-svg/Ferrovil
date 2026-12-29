@@ -195,8 +195,32 @@ final class GameRenderer implements GLSurfaceView.Renderer {
         GLES30.glUniform4f(colorLoc,r,g,b,1);GLES30.glVertexAttribPointer(0,3,GLES30.GL_FLOAT,false,0,fb);GLES30.glDrawArrays(GLES30.GL_TRIANGLES,0,data.length/3);
     }
     private void drawBox(float x,float y,float z,float sx,float sy,float sz,float r,float g,float b){
-        float[] p={-1,-1,-1,1,-1,-1,1,1,-1,-1,-1,-1,1,1,-1,-1,1,-1,-1,-1,1,1,-1,1,1,1,1,-1,-1,1,1,1,1,-1,1,1,-1,-1,-1,-1,1,-1,-1,1,1,-1,-1,-1,-1,1,1,-1,1,1,1,-1,-1,-1,1,-1,-1,1,1,-1,-1,-1,1,1,-1,1,1,1,-1,1,-1,-1,-1,-1,1,-1,1,1,1,1,-1,-1,-1,1,1,1,-1,1,1};
-        float[] t=new float[p.length];for(int i=0;i<p.length;i+=3){t[i]=p[i]*sx*.5f+x;t[i+1]=p[i+1]*sy*.5f+y;t[i+2]=p[i+2]*sz*.5f+z;}
-        ByteBuffer bb=ByteBuffer.allocateDirect(t.length*4).order(ByteOrder.nativeOrder());FloatBuffer fb=bb.asFloatBuffer();fb.put(t).position(0);GLES30.glUniform4f(colorLoc,r,g,b,1);GLES30.glVertexAttribPointer(0,3,GLES30.GL_FLOAT,false,0,fb);GLES30.glDrawArrays(GLES30.GL_TRIANGLES,0,t.length/3);
-    }
-}
+        // Cubo fechado: 6 faces, 2 triangulos por face, 36 vertices.
+        // A geometria anterior tinha vertices incompletos, causando faces torcidas.
+        float[] p={
+            // frente (-Z)
+            -1,-1,-1,  1,-1,-1,  1,1,-1,  -1,-1,-1,  1,1,-1,  -1,1,-1,
+            // tras (+Z)
+            1,-1,1,  -1,-1,1,  -1,1,1,  1,-1,1,  -1,1,1,  1,1,1,
+            // esquerda (-X)
+            -1,-1,1,  -1,-1,-1,  -1,1,-1,  -1,-1,1,  -1,1,-1,  -1,1,1,
+            // direita (+X)
+            1,-1,-1,  1,-1,1,  1,1,1,  1,-1,-1,  1,1,1,  1,1,-1,
+            // baixo (-Y)
+            -1,-1,1,  1,-1,1,  1,-1,-1,  -1,-1,1,  1,-1,-1,  -1,-1,-1,
+            // cima (+Y)
+            -1,1,-1,  1,1,-1,  1,1,1,  -1,1,-1,  1,1,1,  -1,1,1
+        };
+        float[] t=new float[p.length];
+        for(int i=0;i<p.length;i+=3){
+            t[i]=p[i]*sx*.5f+x;
+            t[i+1]=p[i+1]*sy*.5f+y;
+            t[i+2]=p[i+2]*sz*.5f+z;
+        }
+        ByteBuffer bb=ByteBuffer.allocateDirect(t.length*4).order(ByteOrder.nativeOrder());
+        FloatBuffer fb=bb.asFloatBuffer();
+        fb.put(t).position(0);
+        GLES30.glUniform4f(colorLoc,r,g,b,1);
+        GLES30.glVertexAttribPointer(0,3,GLES30.GL_FLOAT,false,0,fb);
+        GLES30.glDrawArrays(GLES30.GL_TRIANGLES,0,36);
+    }}

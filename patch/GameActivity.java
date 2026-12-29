@@ -32,9 +32,9 @@ public final class GameActivity extends Activity {
             productionSeconds++;
             if(productionSeconds%2==0) oreCount++;
             if(productionSeconds%5==0 && oreCount>=3){oreCount-=3;ingotCount++;}
-            hud.setText("FERROVALE  //  SETOR 01\\nMINÉRIO: "+oreCount+"   LINGOTES: "+ingotCount+
-                "\\nMineradora: extraindo  •  Esteira: transportando  •  Forno: "+(oreCount>=3?"fundindo":"aguardando minério")+
-                "\\nArraste à esquerda para andar • à direita para olhar");
+            hud.setText("FERROVALE  //  SETOR 01\nMINÉRIO: "+oreCount+"   LINGOTES: "+ingotCount+
+                "\nMineradora: extraindo  •  Esteira: transportando  •  Forno: "+(oreCount>=3?"fundindo":"aguardando minério")+
+                "\nArraste à esquerda para andar • à direita para olhar");
             gameHandler.postDelayed(this,1000);
         }
     };
@@ -105,7 +105,7 @@ public final class GameActivity extends Activity {
     private void startGame() {
         root.removeAllViews();surface=new GameSurface();root.addView(surface);
         oreCount=0;ingotCount=0;productionSeconds=0;productionRunning=true;
-        hud=text("FERROVALE  //  SETOR 01\\nMINÉRIO: 0   LINGOTES: 0\\nMineradora: iniciando produção\\nArraste à esquerda para andar • à direita para olhar",12);
+        hud=text("FERROVALE  //  SETOR 01\nMINÉRIO: 0   LINGOTES: 0\nMineradora: iniciando produção\nArraste à esquerda para andar • à direita para olhar",12);
         hud.setGravity(Gravity.TOP|Gravity.LEFT);hud.setPadding(20,18,20,18);hud.setBackgroundColor(0x66091416);
         root.addView(hud,new FrameLayout.LayoutParams(-1,-2,Gravity.TOP));
         TextView pause=text("Ⅱ",24);pause.setBackgroundColor(0x99091416);

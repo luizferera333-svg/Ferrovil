@@ -110,7 +110,8 @@ public final class GameActivity extends Activity {
         root.addView(hud,new FrameLayout.LayoutParams(-1,-2,Gravity.TOP));
         TextView pause=text("Ⅱ",24);pause.setBackgroundColor(0x99091416);
         FrameLayout.LayoutParams pp=new FrameLayout.LayoutParams(58,58,Gravity.RIGHT|Gravity.TOP);pp.setMargins(0,12,12,0);root.addView(pause,pp);
-        pause.setOnClickListener(v->showMenu());root.setOnTouchListener((v,e)->handleTouch(v,e));\n        gameHandler.removeCallbacks(productionLoop);gameHandler.postDelayed(productionLoop,1000);
+        pause.setOnClickListener(v->showMenu());root.setOnTouchListener((v,e)->handleTouch(v,e));
+        gameHandler.removeCallbacks(productionLoop);gameHandler.postDelayed(productionLoop,1000);
     }
     private boolean handleTouch(View v, MotionEvent e) {
         int action=e.getActionMasked(),index=e.getActionIndex(),id=e.getPointerId(index),w=v.getWidth();

@@ -52,36 +52,36 @@ public final class GameActivity extends Activity {
         root.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,
             new int[]{0xFF263B3D,0xFF101719,0xFF080D0F}));
         LinearLayout panel=new LinearLayout(this);panel.setOrientation(LinearLayout.VERTICAL);
-        panel.setGravity(Gravity.CENTER);panel.setPadding(28,34,28,30);panel.setBackground(shape(0xEE101A1C,0xFF52696A));
-        TextView mark=label("F  /  INDUSTRIAL FRONTIER",11,0xFFFFC34D);
+        panel.setGravity(Gravity.CENTER);panel.setPadding(18,20,18,18);panel.setBackground(shape(0xEE101A1C,0xFF52696A));
+        TextView mark=label("F  /  INDUSTRIAL FRONTIER",10,0xFFFFC34D);
         mark.setLetterSpacing(.18f);
-        TextView logo=text("FERROVALE",37);logo.setTypeface(Typeface.DEFAULT,Typeface.BOLD);logo.setLetterSpacing(.12f);
-        TextView sub=label("EXPEDIÇÃO  •  SETOR 01",12,0xFF9FB7B2);sub.setLetterSpacing(.14f);
+        TextView logo=text("FERROVALE",30);logo.setTypeface(Typeface.DEFAULT,Typeface.BOLD);logo.setLetterSpacing(.12f);
+        TextView sub=label("EXPEDIÇÃO  •  SETOR 01",10,0xFF9FB7B2);sub.setLetterSpacing(.14f);
         View line=new View(this);line.setBackgroundColor(0xFF657777);
-        TextView desc=text("Construa. Extraia. Automatize.",16);
-        TextView detail=label("Uma nova fronteira industrial espera por você.",12,0xFFB4C2BE);
+        TextView desc=text("Construa. Extraia. Automatize.",14);
+        TextView detail=label("Uma nova fronteira industrial espera por você.",10,0xFFB4C2BE);
         Button play=new Button(this);play.setText("▶   INICIAR EXPEDIÇÃO");styleButton(play,true);play.setOnClickListener(v->startGame());
         Button settings=new Button(this);settings.setText("⚙   CONFIGURAÇÕES");styleButton(settings,false);settings.setOnClickListener(v->showSettings());
-        TextView foot=label("VERSÃO ALPHA 0.3  •  PROGRESSO NÃO SALVO",9,0xFF81918D);
+        TextView foot=label("VERSÃO ALPHA 0.3  •  PROGRESSO NÃO SALVO",8,0xFF81918D);
         panel.addView(mark);panel.addView(logo);panel.addView(sub);
-        LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,2);lp.setMargins(18,22,18,18);panel.addView(line,lp);
+        LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,2);lp.setMargins(12,14,12,12);panel.addView(line,lp);
         panel.addView(desc);panel.addView(detail);
-        LinearLayout.LayoutParams bp=new LinearLayout.LayoutParams(-1,58);bp.setMargins(0,28,0,10);panel.addView(play,bp);
-        LinearLayout.LayoutParams sp=new LinearLayout.LayoutParams(-1,54);sp.setMargins(0,0,0,22);panel.addView(settings,sp);
+        LinearLayout.LayoutParams bp=new LinearLayout.LayoutParams(-1,50);bp.setMargins(0,18,0,8);panel.addView(play,bp);
+        LinearLayout.LayoutParams sp=new LinearLayout.LayoutParams(-1,46);sp.setMargins(0,0,0,14);panel.addView(settings,sp);
         panel.addView(foot);
         FrameLayout.LayoutParams p=new FrameLayout.LayoutParams(-1,-2,Gravity.CENTER);p.setMargins(22,0,22,0);root.addView(panel,p);
     }
     private void showSettings() {
         root.removeAllViews();
         LinearLayout panel=new LinearLayout(this);panel.setOrientation(1);panel.setGravity(Gravity.CENTER);
-        panel.setPadding(28,30,28,30);panel.setBackground(shape(0xEE101A1C,0xFF52696A));
-        TextView title=text("CONFIGURAÇÕES",25);title.setTypeface(Typeface.DEFAULT,Typeface.BOLD);
+        panel.setPadding(18,20,18,18);panel.setBackground(shape(0xEE101A1C,0xFF52696A));
+        TextView title=text("CONFIGURAÇÕES",21);title.setTypeface(Typeface.DEFAULT,Typeface.BOLD);
         panel.addView(title);panel.addView(label("QUALIDADE GRÁFICA",11,0xFFFFC34D));
         panel.addView(text("Alta (experimental)",16));
         panel.addView(label("CONTROLES",11,0xFFFFC34D));
         panel.addView(text("Lado esquerdo: movimentação\nLado direito: câmera",14));
         Button back=new Button(this);back.setText("VOLTAR AO MENU");styleButton(back,false);
-        LinearLayout.LayoutParams bp=new LinearLayout.LayoutParams(-1,54);bp.setMargins(0,26,0,0);panel.addView(back,bp);
+        LinearLayout.LayoutParams bp=new LinearLayout.LayoutParams(-1,48);bp.setMargins(0,18,0,0);panel.addView(back,bp);
         back.setOnClickListener(v->showMenu());
         FrameLayout.LayoutParams p=new FrameLayout.LayoutParams(-1,-2,Gravity.CENTER);p.setMargins(22,0,22,0);root.addView(panel,p);
     }

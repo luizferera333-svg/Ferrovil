@@ -179,6 +179,18 @@ final class GameRenderer implements GLSurfaceView.Renderer {
         }
         drawBox(-1,.62f,-6,10.4f,.10f,1.22f,.08f,.09f,.09f);
         drawBox(4.25f,.88f,-6,.18f,.55f,1.22f,.82f,.58f,.12f);
+
+        // Materia-prima visivel viajando pela esteira
+        float beltPhase=(now/1_000_000_000f*1.05f)%10.0f;
+        for(int i=0;i<4;i++){
+            float bx=-5.8f+((beltPhase+i*2.5f)%10.0f);
+            drawBox(bx,1.055f,-6,.34f,.22f,.34f,.30f,.32f,.31f);
+            drawBox(bx-.04f,1.18f,-6.02f,.16f,.08f,.18f,.43f,.45f,.42f);
+        }
+
+        // Brilho pulsante da boca do forno
+        float furnaceGlow=.72f+.22f*(float)Math.sin(now/350_000_000.0);
+        drawBox(5,1.18f,-8.34f,.56f,.56f,.025f,1.0f,.24f*furnaceGlow,.025f);
     }
     private void drawCylinder(float x,float y,float z,float radius,float height,float r,float g,float b,int sides){
         float[] data=new float[sides*18*3]; int k=0;

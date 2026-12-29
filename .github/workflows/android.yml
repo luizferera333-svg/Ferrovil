@@ -37,6 +37,11 @@ jobs:
       - name: Extrair projeto
         run: unzip -o FerrovaleAndroid.zip
 
+      - name: Aplicar atualização do jogo
+        run: |
+          cp patch/GameActivity.java FerrovaleAndroid/app/src/main/java/com/ferrovale/game/GameActivity.java
+          cp patch/GameRenderer.java FerrovaleAndroid/app/src/main/java/com/ferrovale/game/GameRenderer.java
+
       - name: Salvar código-fonte extraído
         uses: actions/upload-artifact@v4
         with:

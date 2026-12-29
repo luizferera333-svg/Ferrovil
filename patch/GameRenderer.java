@@ -65,6 +65,7 @@ final class GameRenderer implements GLSurfaceView.Renderer {
         setMaterial(.24f,.32f,.23f);GLES30.glEnableVertexAttribArray(0);GLES30.glVertexAttribPointer(0,3,GLES30.GL_FLOAT,false,0,vertices);GLES30.glDrawArrays(GLES30.GL_TRIANGLES,0,vertexCount);
 
         drawWorldDecorations(now);
+        drawExplorationLandmarks(now);
 
         // Piso industrial e faixa de circulação
         drawBox(0,.08f,-10,20,.16f,12,.20f,.22f,.21f);
@@ -265,6 +266,46 @@ final class GameRenderer implements GLSurfaceView.Renderer {
         // Lago lateral
         drawBox(54,-.12f,-34,30,.10f,18,.10f,.36f,.48f);drawBox(54,-.06f,-34,25,.035f,13,.12f,.48f,.59f);
         for(int i=0;i<8;i++){float x=42+i*3.4f;drawBox(x,-.02f,-34+(float)Math.sin(i*.8f)*2.0f,2.7f,.025f,.10f,.48f,.72f,.76f);}
+    }
+    private void drawExplorationLandmarks(long now){
+        // Rio sinuoso em uma depressao lateral, com margens rochosas.
+        int segments=150;float[] water=new float[segments*6*3];int k=0;
+        for(int i=0;i<segments;i++){
+            float z0=-118+i*1.38f,z1=z0+1.38f;
+            float x0=38+(float)Math.sin(z0*.035f)*13+(float)Math.sin(z0*.11f)*3;
+            float x1=38+(float)Math.sin(z1*.035f)*13+(float)Math.sin(z1*.11f)*3;
+            float w0=3.0f+(float)Math.sin(i*.17f)*.7f,w1=3.0f+(float)Math.sin((i+1)*.17f)*.7f;
+            float y0=height(x0,z0)-.10f,y1=height(x1,z1)-.10f;
+            float[][] tri={{x0-w0,y0,z0},{x0+w0,y0,z0},{x1+w1,y1,z1},{x0-w0,y0,z0},{x1+w1,y1,z1},{x1-w1,y1,z1}};
+            for(float[] p:tri)for(float v:p)water[k++]=v;
+        }
+        drawRaw(water,.10f,.38f,.48f);
+        // Margens, seixos e pequenos afloramentos acompanham o curso d'agua.
+        for(int i=0;i<46;i++){
+            float z=-112+i*4.8f;
+            float x=38+(float)Math.sin(z*.035f)*13+(float)Math.sin(z*.11f)*3;
+            float side=(i%2==0?-1f:1f);
+            float rx=x+side*(4.0f+(i%3)*.8f),gy=height(rx,z);
+            float size=.55f+(i%4)*.22f;
+            drawRock(rx,gy+size*.28f,z,size*1.5f,size*.75f,size*1.3f,800+i,.35f,.37f,.34f);
+        }
+        // Veios minerais expostos: ferro ferruginoso e cobre esverdeado.
+        for(int i=0;i<24;i++){
+            float angle=i*2.3999632f,radius=48+(i%5)*12;
+            float x=(float)Math.cos(angle)*radius,z=-12+(float)Math.sin(angle)*radius;
+            if(x>-20&&x<20&&z>-28&&z<8)continue;
+            float gy=height(x,z),sz=.7f+(i%4)*.25f;
+            drawRock(x,gy+sz*.35f,z,sz*2.0f,sz*.9f,sz*1.5f,1200+i,.42f,.20f,.10f);
+            drawRock(x+sz*.65f,gy+sz*.24f,z+sz*.18f,sz*.8f,sz*.65f,sz*.9f,1400+i,.18f,.42f,.34f);
+        }
+        // Grandes marcos rochosos simulando entradas de cavernas exploraveis.
+        for(int i=0;i<4;i++){
+            float x=(i%2==0?-1:1)*(58+i*8),z=-72+i*43,gy=height(x,z);
+            drawRock(x-3.2f,gy+3.0f,z,3.4f,6.0f,4.2f,1600+i,.25f,.27f,.26f);
+            drawRock(x+3.2f,gy+3.0f,z,3.4f,6.0f,4.2f,1700+i,.25f,.27f,.26f);
+            drawRock(x,gy+5.4f,z,8.5f,3.0f,4.5f,1800+i,.28f,.30f,.28f);
+            drawBox(x,gy+1.0f,z,3.0f,.08f,2.8f,.035f,.045f,.045f);
+        }
     }
     private void drawCone(float x,float y,float z,float radius,float h,float r,float g,float b){
         int sides=9;float[] data=new float[sides*9*3];int k=0;

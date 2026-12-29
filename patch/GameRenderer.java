@@ -264,7 +264,17 @@ final class GameRenderer implements GLSurfaceView.Renderer {
         // Paredoes rochosos formando um vale amplo
         for(int i=0;i<52;i++){double a=i*Math.PI*2/52.0;float radius=125+(i%5)*10;float x=(float)Math.cos(a)*radius,z=-12+(float)Math.sin(a)*radius;float h=12+(i%7)*3.1f,w=12+(i%5)*4,ground=height(x,z);drawRock(x,ground+h*.28f,z,w*.72f,h*.78f,w*.66f,i*13+7,.30f,.32f,.31f);drawRock(x+2.0f,ground+h*.68f,z-.8f,w*.42f,h*.48f,w*.40f,i*19+3,.36f,.37f,.35f);}
         // Arvores distribuídas pelo mundo, mantendo livre o patio inicial
-        for(int i=0;i<420;i++){float radius=24+(i%14)*12;float angle=i*2.3999632f;float x=(float)Math.cos(angle)*radius+(float)Math.sin(i*7.1)*7f,z=-12+(float)Math.sin(angle)*radius+(float)Math.cos(i*5.3)*8f;if(x>-17&&x<17&&z>-25&&z<5)continue;float ground=height(x,z),size=.75f+(i%4)*.16f;drawCylinder(x,ground+1.0f*size,z,.18f*size,2.0f*size,.30f,.20f,.11f,9);drawCone(x,ground+2.05f*size,z,1.12f*size,2.55f*size,.12f+(i%3)*.025f,.30f+(i%4)*.025f,.13f);drawCone(x+.12f*size,ground+2.90f*size,z-.08f*size,.78f*size,1.85f*size,.16f,.36f,.15f);}
+        for(int i=0;i<420;i++){float radius=24+(i%14)*12;float angle=i*2.3999632f;float x=(float)Math.cos(angle)*radius+(float)Math.sin(i*7.1)*7f,z=-12+(float)Math.sin(angle)*radius+(float)Math.cos(i*5.3)*8f;if(x>-17&&x<17&&z>-25&&z<5)continue;float ground=height(x,z),size=.68f+(i%7)*.19f;drawCylinder(x,ground+1.0f*size,z,.14f*size,2.0f*size,.27f,.18f,.10f,9);drawCone(x,ground+2.00f*size,z,1.02f*size,2.45f*size,.10f+(i%4)*.025f,.25f+(i%5)*.022f,.10f);drawCone(x+.12f*size,ground+2.82f*size,z-.08f*size,.72f*size,1.72f*size,.13f,.31f,.12f);}
+        // Vegetacao baixa em clareiras e bordas da floresta, com variacao de escala.
+        for(int i=0;i<125;i++){
+            float radius=27+(i%12)*10,angle=i*2.3999632f+.7f;
+            float x=(float)Math.cos(angle)*radius+(float)Math.sin(i*4.7f)*4f;
+            float z=-12+(float)Math.sin(angle)*radius+(float)Math.cos(i*3.1f)*5f;
+            if(x>-18&&x<18&&z>-26&&z<6)continue;
+            float gy=height(x,z),sz=.45f+(i%5)*.13f;
+            drawCone(x,gy+sz*.55f,z,sz,sz*1.1f,.10f+(i%3)*.018f,.23f+(i%4)*.018f,.09f);
+            if(i%3==0)drawCone(x+sz*.65f,gy+sz*.34f,z-sz*.35f,sz*.58f,sz*.68f,.16f,.29f,.11f);
+        }
         // Rochas e afloramentos minerais
         for(int i=0;i<180;i++){float radius=20+(i%13)*12;float angle=i*2.3999632f;float x=(float)Math.cos(angle)*radius+(float)Math.sin(i*17.1)*5f,z=-12+(float)Math.sin(angle)*radius+(float)Math.cos(i*9.4)*6f;if(x>-15&&x<15&&z>-24&&z<3)continue;float ground=height(x,z),sz=1.0f+(i%4)*.55f;drawRock(x,ground+sz*.32f,z,sz*1.8f,sz*.95f,sz*1.5f,i*29+11,.36f,.37f,.32f);if(i%4==0)drawRock(x+.18f,ground+sz*.78f,z-.1f,sz*.85f,sz*.70f,sz*.8f,i*31+5,.43f,.34f,.20f);}
         // Lago lateral

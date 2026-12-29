@@ -257,15 +257,27 @@ final class GameRenderer implements GLSurfaceView.Renderer {
     }
     private void drawWorldDecorations(long now){
         // Paredoes rochosos formando um vale amplo
-        for(int i=0;i<18;i++){double a=i*Math.PI*2/18.0;float x=(float)Math.cos(a)*(43+(i%3)*5),z=-12+(float)Math.sin(a)*(42+(i%4)*4);float h=8+(i%5)*2.4f,w=9+(i%4)*3,ground=height(x,z);drawBox(x,ground+h*.34f,z,w,h*.68f,w*.82f,.30f,.32f,.31f);drawBox(x+1.2f,ground+h*.72f,z-.4f,w*.58f,h*.42f,w*.52f,.36f,.37f,.35f);}
+        for(int i=0;i<18;i++){double a=i*Math.PI*2/18.0;float x=(float)Math.cos(a)*(43+(i%3)*5),z=-12+(float)Math.sin(a)*(42+(i%4)*4);float h=8+(i%5)*2.4f,w=9+(i%4)*3,ground=height(x,z);drawRock(x,ground+h*.30f,z,w*.62f,h*.78f,w*.58f,i*13+7,.30f,.32f,.31f);drawRock(x+1.2f,ground+h*.70f,z-.4f,w*.38f,h*.46f,w*.35f,i*19+3,.36f,.37f,.35f);}
         // Arvores distribuídas pelo mundo, mantendo livre o patio inicial
-        for(int i=0;i<115;i++){float x=(float)(Math.sin(i*91.7)*52.0),z=(float)(Math.cos(i*47.3)*55.0);if(x>-17&&x<17&&z>-25&&z<5)continue;float ground=height(x,z),size=.75f+(i%4)*.16f;drawCylinder(x,ground+1.0f*size,z,.18f*size,2.0f*size,.30f,.20f,.11f,7);drawBox(x,ground+2.65f*size,z,1.65f*size,2.0f*size,1.65f*size,.12f+(i%3)*.025f,.30f+(i%4)*.025f,.13f);drawBox(x+.12f,ground+3.35f*size,z-.08f,1.15f*size,1.45f*size,1.15f*size,.16f,.36f,.15f);}
+        for(int i=0;i<115;i++){float x=(float)(Math.sin(i*91.7)*52.0),z=(float)(Math.cos(i*47.3)*55.0);if(x>-17&&x<17&&z>-25&&z<5)continue;float ground=height(x,z),size=.75f+(i%4)*.16f;drawCylinder(x,ground+1.0f*size,z,.18f*size,2.0f*size,.30f,.20f,.11f,9);drawCone(x,ground+2.05f*size,z,1.12f*size,2.55f*size,.12f+(i%3)*.025f,.30f+(i%4)*.025f,.13f);drawCone(x+.12f*size,ground+2.90f*size,z-.08f*size,.78f*size,1.85f*size,.16f,.36f,.15f);}
         // Rochas e afloramentos minerais
-        for(int i=0;i<42;i++){float x=(float)(Math.sin(i*17.1)*39.0),z=(float)(Math.cos(i*29.4)*43.0);if(x>-15&&x<15&&z>-24&&z<3)continue;float ground=height(x,z),sz=1.0f+(i%4)*.55f;drawBox(x,ground+sz*.32f,z,sz*1.8f,sz*.65f,sz*1.5f,.36f,.37f,.32f);if(i%4==0)drawBox(x+.18f,ground+sz*.78f,z-.1f,sz*.85f,sz*.55f,sz*.8f,.43f,.34f,.20f);}
+        for(int i=0;i<42;i++){float x=(float)(Math.sin(i*17.1)*39.0),z=(float)(Math.cos(i*29.4)*43.0);if(x>-15&&x<15&&z>-24&&z<3)continue;float ground=height(x,z),sz=1.0f+(i%4)*.55f;drawRock(x,ground+sz*.32f,z,sz*1.8f,sz*.95f,sz*1.5f,i*29+11,.36f,.37f,.32f);if(i%4==0)drawRock(x+.18f,ground+sz*.78f,z-.1f,sz*.85f,sz*.70f,sz*.8f,i*31+5,.43f,.34f,.20f);}
         // Lago lateral
         drawBox(30,-.12f,-24,18,.10f,11,.10f,.36f,.48f);drawBox(30,-.06f,-24,14,.035f,7,.12f,.48f,.59f);
         for(int i=0;i<8;i++){float x=22+i*2.0f;drawBox(x,-.02f,-24+(float)Math.sin(i*.8f)*1.2f,1.7f,.025f,.08f,.48f,.72f,.76f);}
     }
+    private void drawCone(float x,float y,float z,float radius,float h,float r,float g,float b){
+        int sides=9;float[] data=new float[sides*9*3];int k=0;
+        for(int i=0;i<sides;i++){double a=i*Math.PI*2/sides,c=(i+1)*Math.PI*2/sides;float x1=x+(float)Math.cos(a)*radius,z1=z+(float)Math.sin(a)*radius,x2=x+(float)Math.cos(c)*radius,z2=z+(float)Math.sin(c)*radius;float[][] tri={{x,y+h*.5f,z},{x1,y-h*.5f,z1},{x2,y-h*.5f,z2}};for(float[] p:tri)for(float q:p)data[k++]=q;}
+        drawRaw(data,r,g,b);
+    }
+    private void drawRock(float x,float y,float z,float sx,float sy,float sz,int seed,float r,float g,float b){
+        int sides=9;float[][] ring=new float[3][sides*3];
+        for(int j=0;j<3;j++)for(int i=0;i<sides;i++){double a=i*Math.PI*2/sides;float jitter=.78f+.22f*((seed*17+i*13+j*7)%11)/10f;float yy=(j==0?-.5f:(j==1?-.08f:.5f))*sy;float rad=(j==1?1.0f:(j==0?.72f:.48f))*jitter;ring[j][i*3]=x+(float)Math.cos(a)*sx*.5f*rad;ring[j][i*3+1]=y+yy;ring[j][i*3+2]=z+(float)Math.sin(a)*sz*.5f*rad;}
+        float[] data=new float[2*sides*18];int k=0;for(int j=0;j<2;j++)for(int i=0;i<sides;i++){int n=(i+1)%sides;int[] ids={i,n,n+sides,i,n+sides,i+sides};for(int id:ids){int rr=id/sides,cc=id%sides;for(int q=0;q<3;q++)data[k++]=ring[j+rr][cc*3+q];}}
+        drawRaw(data,r,g,b);
+    }
+    private void drawRaw(float[] data,float r,float g,float b){ByteBuffer bb=ByteBuffer.allocateDirect(data.length*4).order(ByteOrder.nativeOrder());FloatBuffer fb=bb.asFloatBuffer();fb.put(data).position(0);setMaterial(r,g,b);GLES30.glVertexAttribPointer(0,3,GLES30.GL_FLOAT,false,0,fb);GLES30.glDrawArrays(GLES30.GL_TRIANGLES,0,data.length/3);}
     private void setMaterial(float r,float g,float b){
         GLES30.glUniform4f(colorLoc,r,g,b,1f);
         float max=Math.max(r,Math.max(g,b)),min=Math.min(r,Math.min(g,b));

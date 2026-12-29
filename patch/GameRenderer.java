@@ -349,6 +349,25 @@ final class GameRenderer implements GLSurfaceView.Renderer {
                 drawRock(-55.1f,floor+1.1f,cz+1.0f,.9f,1.0f,.9f,2200+segment,.15f,.35f*glow,.30f);
             }
         }
+        // Portal reforcado e trilho de iluminacao na entrada da caverna.
+        float entranceY=height(-58f,-74f);
+        drawBox(-61.15f,entranceY+2.0f,-74f,.42f,4.2f,.48f,.18f,.20f,.19f);
+        drawBox(-54.85f,entranceY+2.0f,-74f,.42f,4.2f,.48f,.18f,.20f,.19f);
+        drawBox(-58f,entranceY+4.05f,-74f,6.7f,.48f,.55f,.20f,.22f,.21f);
+        drawBox(-58f,entranceY+3.72f,-74f,5.5f,.08f,.10f,.72f,.48f,.16f);
+        // Piso interno e vigas transversais para dar escala e leitura ao tunel.
+        for(int support=1;support<8;support+=2){
+            float sz=-69.5f+support*4.4f;
+            float sy=height(-58f,sz);
+            drawBox(-58f,sy+3.65f,sz,5.7f,.18f,.20f,.34f,.27f,.19f);
+            drawBox(-60.75f,sy+2.0f,sz,.16f,3.5f,.18f,.34f,.27f,.19f);
+            drawBox(-55.25f,sy+2.0f,sz,.16f,3.5f,.18f,.34f,.27f,.19f);
+        }
+        // Veio cristalino maior no fundo, com brilho pulsante.
+        float deepGlow=.78f+.22f*(float)Math.sin(now/850000000.0);
+        drawRock(-58f,height(-58f,-38f)+1.0f,-38f,1.2f,2.2f,1.1f,2401,.10f,.48f*deepGlow,.42f);
+        drawRock(-59.1f,height(-59.1f,-39f)+.65f,-39f,.65f,1.35f,.7f,2402,.12f,.34f*deepGlow,.62f);
+        drawRock(-56.9f,height(-56.9f,-39f)+.75f,-39f,.7f,1.5f,.65f,2403,.18f,.52f*deepGlow,.30f);
         drawBox(-58f,height(-58f,-73f)+.10f,-73f,5.2f,.20f,5.5f,.30f,.28f,.24f);
         // Outras entradas permanecem como marcos para futuras cavernas.
         for(int i=1;i<4;i++){

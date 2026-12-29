@@ -53,7 +53,8 @@ final class GameRenderer implements GLSurfaceView.Renderer {
     private int shader(int type,String src){int s=GLES30.glCreateShader(type);GLES30.glShaderSource(s,src);GLES30.glCompileShader(s);return s;}
     private float[] buildTerrain(){int n=384;float[] a=new float[n*n*6*3];int k=0;for(int z=0;z<n-1;z++)for(int x=0;x<n-1;x++){float x0=x-n/2f,x1=x0+1,z0=z-n/2f,z1=z0+1;float h00=height(x0,z0),h10=height(x1,z0),h01=height(x0,z1),h11=height(x1,z1);float[][] q={{x0,h00,z0},{x1,h10,z0},{x0,h01,z1},{x1,h10,z0},{x1,h11,z1},{x0,h01,z1}};for(float[] p:q)for(float t:p)a[k++]=t;}return a;}
     private float riverX(float z){return 38+(float)Math.sin(z*.035f)*13+(float)Math.sin(z*.11f)*3;}
-    private float height(float x,float z){double broad=5.2*Math.sin(x*.026)*Math.cos(z*.031)+3.1*Math.sin((x+z)*.041);double detail=1.15*Math.sin(x*.12+Math.sin(z*.08))*Math.cos(z*.105);double ridge=Math.pow(Math.max(0,Math.sin(x*.018+z*.014)),2.0)*7.5;double d=Math.sqrt(x*x+(z+12)*(z+12));double flatten=Math.max(0,Math.min(1,(d-17)/25));double riverDist=x-riverX(z);double riverCut=2.8*Math.exp(-(riverDist*riverDist)/19.0);return (float)((broad+detail+ridge)*flatten-riverCut+.12*Math.sin(x*.18)*Math.cos(z*.15));}
+    private float height(float x,float z){double broad=5.2*Math.sin(x*.026)*Math.cos(z*.031)+3.1*Math.sin((x+z)*.041);double detail=1.15*Math.sin(x*.12+Math.sin(z*.08))*Math.cos(z*.105);double ridge=Math.pow(Math.max(0,Math.sin(x*.018+z*.014)),2.0)*7.5;double d=Math.sqrt(x*x+(z+12)*(z+12));double flatten=Math.max(0,Math.min(1,(d-17)/25));double riverDist=x-riverX(z);double riverCut=2.8*Math.exp(-(riverDist*riverDist)/19.0);float terrain=(float)((broad+detail+ridge)*flatten-riverCut+.12*Math.sin(x*.18)*Math.cos(z*.15));float width=1.0f-smooth(Math.abs(x+58f),2.2f,3.5f);float length=smooth(z,-78f,-72f)*(1.0f-smooth(z,-40f,-34f));return terrain-7.0f*width*length;}
+    private float smooth(float value,float edge0,float edge1){float t=Math.max(0f,Math.min(1f,(value-edge0)/(edge1-edge0)));return t*t*(3f-2f*t);}
     @Override public void onSurfaceChanged(GL10 gl,int w,int h){GLES30.glViewport(0,0,w,h);Matrix.perspectiveM(projection,0,68f,(float)w/h,.08f,420f);}
     @Override public void onDrawFrame(GL10 gl){
         long now=System.nanoTime();float dt=last==0?0.016f:Math.min(.04f,(now-last)/1e9f);last=now;
@@ -334,8 +335,24 @@ final class GameRenderer implements GLSurfaceView.Renderer {
             drawRock(x,gy+sz*.35f,z,sz*2.0f,sz*.9f,sz*1.5f,1200+i,.42f,.20f,.10f);
             drawRock(x+sz*.65f,gy+sz*.24f,z+sz*.18f,sz*.8f,sz*.65f,sz*.9f,1400+i,.18f,.42f,.34f);
         }
-        // Grandes marcos rochosos simulando entradas de cavernas exploraveis.
-        for(int i=0;i<4;i++){
+        // Primeira caverna: corredor escavado no relevo, com paredes e teto de rocha.
+        // A depressao correspondente e aplicada em height(), permitindo entrar caminhando.
+        for(int segment=0;segment<8;segment++){
+            float cz=-69.5f+segment*4.4f;
+            float floor=height(-58f,cz);
+            drawBox(-58f,floor+2.05f,cz,.72f,4.1f,4.65f,.25f,.27f,.25f);
+            drawBox(-54.95f,floor+2.05f,cz,6.1f,.62f,4.65f,.29f,.30f,.28f);
+            drawBox(-61.05f,floor+2.05f,cz,6.1f,.62f,4.65f,.29f,.30f,.28f);
+            drawBox(-58f,floor+4.15f,cz,6.5f,.72f,4.65f,.20f,.22f,.21f);
+            if(segment%2==0){
+                float glow=.72f+.18f*(float)Math.sin(now/700000000.0+segment);
+                drawRock(-60.9f,floor+1.0f,cz,1.0f,1.2f,1.0f,2100+segment,.12f,.42f*glow,.34f);
+                drawRock(-55.1f,floor+1.1f,cz+1.0f,.9f,1.0f,.9f,2200+segment,.15f,.35f*glow,.30f);
+            }
+        }
+        drawBox(-58f,height(-58f,-73f)+.10f,-73f,5.2f,.20f,5.5f,.30f,.28f,.24f);
+        // Outras entradas permanecem como marcos para futuras cavernas.
+        for(int i=1;i<4;i++){
             float x=(i%2==0?-1:1)*(58+i*8),z=-72+i*43,gy=height(x,z);
             drawRock(x-3.2f,gy+3.0f,z,3.4f,6.0f,4.2f,1600+i,.25f,.27f,.26f);
             drawRock(x+3.2f,gy+3.0f,z,3.4f,6.0f,4.2f,1700+i,.25f,.27f,.26f);

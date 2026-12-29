@@ -69,7 +69,7 @@ final class GameRenderer implements GLSurfaceView.Renderer {
         drawBox(-5,4.75f,-10,.38f,2.65f,.38f,.72f,.54f,.12f);
         drawBox(-5,6.12f,-10,1.1f,.25f,1.1f,.24f,.27f,.27f);
         drawCylinder(-5,1.10f,-10,.22f,2.2f,.58f,.60f,.58f,12);
-        drawBox(-5,2.15f,-10,.75f,.20f,.75f,.78f,.59f,.12f);
+        drawBox(-5,2.15f,-10,.75f,.20f,.75f,.78f,.59f,.12f);\n        drawBox(-6.62f,1.42f,-8.39f,.16f,.42f,.08f,.95f,.68f,.12f);\n        drawBox(-3.38f,1.42f,-8.39f,.16f,.42f,.08f,.95f,.68f,.12f);\n        drawBox(-5,6.35f,-10,.68f,.12f,.68f,.95f,.66f,.12f);
 
         // Triturador: funil superior, câmara e descarga
         drawBox(1,1.4f,-11,3.2f,2.7f,3.1f,.29f,.27f,.22f);
@@ -78,7 +78,7 @@ final class GameRenderer implements GLSurfaceView.Renderer {
         drawBox(1,4.72f,-11,.95f,.16f,.95f,.13f,.15f,.15f);
         drawBox(1,1.5f,-9.38f,1.5f,1.0f,.12f,.85f,.48f,.10f);
         drawBox(1,.72f,-8.4f,.75f,.65f,1.5f,.15f,.17f,.17f);
-        drawCylinder(1,1.8f,-11,.58f,1.2f,.72f,.34f,.12f,16);
+        drawCylinder(1,1.8f,-11,.58f,1.2f,.72f,.34f,.12f,16);\n        drawBox(1,3.52f,-11,2.35f,.12f,2.35f,.92f,.62f,.12f);\n        drawBox(1,.88f,-8.30f,.95f,.12f,.32f,.86f,.58f,.12f);
 
         // Forno de fundição com porta incandescente e chaminé
         drawBox(5,1.55f,-10,2.8f,3.1f,2.7f,.32f,.36f,.37f);
@@ -87,7 +87,7 @@ final class GameRenderer implements GLSurfaceView.Renderer {
         drawBox(5,1.15f,-8.51f,.75f,.78f,.08f,.98f,.57f,.12f);
         drawBox(5,3.75f,-10,1.05f,.9f,1.05f,.26f,.29f,.29f);
         drawCylinder(5,4.2f,-10,.48f,3.4f,.29f,.31f,.31f,16);
-        drawCylinder(5,5.95f,-10,.62f,.28f,.16f,.18f,.18f,16);
+        drawCylinder(5,5.95f,-10,.62f,.28f,.16f,.18f,.18f,16);\n        drawBox(5,1.18f,-8.43f,.88f,.88f,.05f,1.0f,.32f,.035f);\n        drawBox(5,2.05f,-8.43f,1.05f,.10f,.08f,.96f,.55f,.12f);\n        drawBox(5,5.65f,-10,.78f,.12f,.78f,.90f,.48f,.10f);
 
         // Tanques de armazenamento e tubulações
         drawCylinder(8,1.45f,-13,1.0f,2.9f,.60f,.65f,.64f,20);
@@ -97,7 +97,7 @@ final class GameRenderer implements GLSurfaceView.Renderer {
         drawBox(6.8f,2.2f,-12,2.4f,.18f,.18f,.67f,.70f,.66f);
         drawBox(9.6f,2.0f,-13,2.2f,.16f,.16f,.67f,.70f,.66f);
         drawBox(7.1f,.55f,-14,.18f,1.1f,.18f,.78f,.49f,.12f);
-        drawBox(10.1f,.55f,-14,.18f,1.1f,.18f,.78f,.49f,.12f);
+        drawBox(10.1f,.55f,-14,.18f,1.1f,.18f,.78f,.49f,.12f);\n        drawCylinder(8,1.45f,-13,1.04f,.16f,.88f,.60f,.13f,20);\n        drawCylinder(10.5f,1.1f,-13,.76f,.14f,.88f,.60f,.13f,20);
 
         // Galpão de manutenção com pórticos e cobertura
         drawBox(0,1.7f,-20,14,3.4f,5,.22f,.26f,.27f);

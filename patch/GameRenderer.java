@@ -180,6 +180,17 @@ final class GameRenderer implements GLSurfaceView.Renderer {
         drawBox(-1,.62f,-6,10.4f,.10f,1.22f,.08f,.09f,.09f);
         drawBox(4.25f,.88f,-6,.18f,.55f,1.22f,.82f,.58f,.12f);
 
+        // Indicadores de operação e mecanismo hidráulico animado da mineradora
+        float machineTime=now/1_000_000_000f;
+        float beaconPulse=.55f+.45f*(float)Math.sin(machineTime*5.0f);
+        drawBox(-5,6.58f,-10,.38f,.12f,.38f,.16f,.18f,.18f);
+        drawBox(-5+(float)Math.cos(machineTime*2.8f)*.32f,6.78f,-10+(float)Math.sin(machineTime*2.8f)*.32f,.18f,.16f,.18f,1.0f,.48f*beaconPulse,.04f);
+        float pistonY=1.45f+.22f*(float)Math.sin(machineTime*2.2f);
+        drawBox(-6.82f,pistonY,-10,.18f,.62f,.18f,.72f,.75f,.74f);
+        drawBox(-6.82f,pistonY-.34f,-10,.34f,.14f,.34f,.18f,.20f,.20f);
+        // Luz de funcionamento no triturador
+        drawBox(1,2.25f,-9.28f,.30f,.20f,.035f,.15f+.10f*beaconPulse,.90f,.22f);
+
         // Materia-prima visivel viajando pela esteira
         float beltPhase=(now/1_000_000_000f*1.05f)%10.0f;
         for(int i=0;i<4;i++){

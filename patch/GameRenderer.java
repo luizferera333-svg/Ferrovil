@@ -42,7 +42,9 @@ final class GameRenderer implements GLSurfaceView.Renderer {
         Matrix.setIdentityM(model,0);System.arraycopy(vp,0,mvp,0,16);GLES30.glUniformMatrix4fv(mvpLoc,1,false,mvp,0);
         GLES30.glUniform4f(colorLoc,.24f,.32f,.23f,1);GLES30.glEnableVertexAttribArray(0);GLES30.glVertexAttribPointer(0,3,GLES30.GL_FLOAT,false,0,vertices);GLES30.glDrawArrays(GLES30.GL_TRIANGLES,0,vertexCount);
 
-        drawWorldDecorations(now);\n\n        // Piso industrial e faixa de circulação
+        drawWorldDecorations(now);
+
+        // Piso industrial e faixa de circulação
         drawBox(0,.08f,-10,20,.16f,12,.20f,.22f,.21f);
         drawBox(0,.18f,-10,18,.08f,10,.31f,.32f,.29f);
         drawBox(0,.235f,-10,1.8f,.025f,10,.78f,.61f,.12f);

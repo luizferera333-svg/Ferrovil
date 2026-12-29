@@ -56,7 +56,10 @@ final class GameRenderer implements GLSurfaceView.Renderer {
         long now=System.nanoTime();float dt=last==0?0.016f:Math.min(.04f,(now-last)/1e9f);last=now;
         float cy=(float)Math.cos(yaw), sy=(float)Math.sin(yaw);float tx=(inputX*cy-inputY*sy), tz=(inputX*sy+inputY*cy);
         float targetX=tx*4.2f,targetZ=tz*4.2f;float blend=1f-(float)Math.exp(-5.2f*dt);vx+=(targetX-vx)*blend;vz+=(targetZ-vz)*blend;px+=vx*dt;pz+=vz*dt;
-        float eyeX=px,eyeY=2.05f,eyeZ=pz;float lookYaw=yaw,lookPitch=Math.max(-.8f,Math.min(.8f,pitch));
+        // Jogador em primeira pessoa: posição acompanha o relevo e permanece apoiada no chão.
+        float groundY=height(px,pz);
+        float eyeX=px,eyeY=groundY+1.72f,eyeZ=pz;
+        float lookYaw=yaw,lookPitch=Math.max(-.72f,Math.min(.72f,pitch));
         float dx=(float)Math.sin(lookYaw)*(float)Math.cos(lookPitch),dy=(float)Math.sin(lookPitch),dz=-(float)Math.cos(lookYaw)*(float)Math.cos(lookPitch);
         Matrix.setLookAtM(view,0,eyeX,eyeY,eyeZ,eyeX+dx,eyeY+dy,eyeZ+dz,0,1,0);Matrix.multiplyMM(vp,0,projection,0,view,0);
         GLES30.glClear(GLES30.GL_COLOR_BUFFER_BIT|GLES30.GL_DEPTH_BUFFER_BIT);GLES30.glUseProgram(program);

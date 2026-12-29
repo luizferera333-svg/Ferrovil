@@ -59,7 +59,7 @@ final class GameRenderer implements GLSurfaceView.Renderer {
     @Override public void onDrawFrame(GL10 gl){
         long now=System.nanoTime();float dt=last==0?0.016f:Math.min(.04f,(now-last)/1e9f);last=now;
         float cy=(float)Math.cos(yaw), sy=(float)Math.sin(yaw);float tx=(inputX*cy-inputY*sy), tz=(inputX*sy+inputY*cy);
-        float targetX=tx*4.2f,targetZ=tz*4.2f;float blend=1f-(float)Math.exp(-5.2f*dt);vx+=(targetX-vx)*blend;vz+=(targetZ-vz)*blend;px+=vx*dt;pz+=vz*dt;
+        float targetX=tx*7.2f,targetZ=tz*7.2f;float blend=1f-(float)Math.exp(-7.0f*dt);vx+=(targetX-vx)*blend;vz+=(targetZ-vz)*blend;px+=vx*dt;pz+=vz*dt;
         // Jogador em primeira pessoa: posição acompanha o relevo e permanece apoiada no chão.
         float groundY=height(px,pz);
         float eyeX=px,eyeY=groundY+1.72f,eyeZ=pz;

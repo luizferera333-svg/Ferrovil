@@ -6,6 +6,8 @@ import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.opengl.GLSurfaceView;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.View;
@@ -21,6 +23,21 @@ public final class GameActivity extends Activity {
     private float leftStartX, leftStartY, rightLastX, rightLastY;
     private int leftPointer=-1, rightPointer=-1;
     private TextView hud;
+    private final Handler gameHandler=new Handler(Looper.getMainLooper());
+    private int oreCount, ingotCount, productionSeconds;
+    private boolean productionRunning;
+    private final Runnable productionLoop=new Runnable(){
+        @Override public void run(){
+            if(!productionRunning || hud==null)return;
+            productionSeconds++;
+            if(productionSeconds%2==0) oreCount++;
+            if(productionSeconds%5==0 && oreCount>=3){oreCount-=3;ingotCount++;}
+            hud.setText("FERROVALE  //  SETOR 01\\nMINÉRIO: "+oreCount+"   LINGOTES: "+ingotCount+
+                "\\nMineradora: extraindo  •  Esteira: transportando  •  Forno: "+(oreCount>=3?"fundindo":"aguardando minério")+
+                "\\nArraste à esquerda para andar • à direita para olhar");
+            gameHandler.postDelayed(this,1000);
+        }
+    };
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -92,7 +109,7 @@ public final class GameActivity extends Activity {
         root.addView(hud,new FrameLayout.LayoutParams(-1,-2,Gravity.TOP));
         TextView pause=text("Ⅱ",24);pause.setBackgroundColor(0x99091416);
         FrameLayout.LayoutParams pp=new FrameLayout.LayoutParams(58,58,Gravity.RIGHT|Gravity.TOP);pp.setMargins(0,12,12,0);root.addView(pause,pp);
-        pause.setOnClickListener(v->showMenu());root.setOnTouchListener((v,e)->handleTouch(v,e));
+        pause.setOnClickListener(v->showMenu());root.setOnTouchListener((v,e)->handleTouch(v,e));\n        gameHandler.removeCallbacks(productionLoop);gameHandler.postDelayed(productionLoop,1000);
     }
     private boolean handleTouch(View v, MotionEvent e) {
         int action=e.getActionMasked(),index=e.getActionIndex(),id=e.getPointerId(index),w=v.getWidth();
@@ -112,7 +129,7 @@ public final class GameActivity extends Activity {
         if(surface!=null)surface.setInput(moveX,moveY,lookX,lookY);return true;
     }
     private static float clamp(float x){return Math.max(-1f,Math.min(1f,x));}
-    @Override protected void onPause(){super.onPause();if(surface!=null)surface.onPause();}
+    @Override protected void onPause(){productionRunning=false;gameHandler.removeCallbacks(productionLoop);super.onPause();if(surface!=null)surface.onPause();}
     @Override protected void onResume(){super.onResume();if(surface!=null)surface.onResume();}
     private final class GameSurface extends GLSurfaceView {
         private final GameRenderer renderer;

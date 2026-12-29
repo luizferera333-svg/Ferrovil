@@ -28,8 +28,8 @@ final class GameRenderer implements GLSurfaceView.Renderer {
         ByteBuffer bb=ByteBuffer.allocateDirect(data.length*4).order(ByteOrder.nativeOrder()); vertices=bb.asFloatBuffer(); vertices.put(data).position(0);
     }
     private int shader(int type,String src){int s=GLES30.glCreateShader(type);GLES30.glShaderSource(s,src);GLES30.glCompileShader(s);return s;}
-    private float[] buildTerrain(){int n=50;float[] a=new float[n*n*6*3];int k=0;for(int z=0;z<n-1;z++)for(int x=0;x<n-1;x++){float x0=x-n/2f,x1=x0+1,z0=z-n/2f,z1=z0+1;float h00=height(x0,z0),h10=height(x1,z0),h01=height(x0,z1),h11=height(x1,z1);float[][] q={{x0,h00,z0},{x1,h10,z0},{x0,h01,z1},{x1,h10,z0},{x1,h11,z1},{x0,h01,z1}};for(float[] p:q)for(float t:p)a[k++]=t;}return a;}
-    private float height(float x,float z){return (float)(0.22*Math.sin(x*.19)*Math.cos(z*.16)+0.12*Math.sin(z*.31));}
+    private float[] buildTerrain(){int n=160;float[] a=new float[n*n*6*3];int k=0;for(int z=0;z<n-1;z++)for(int x=0;x<n-1;x++){float x0=x-n/2f,x1=x0+1,z0=z-n/2f,z1=z0+1;float h00=height(x0,z0),h10=height(x1,z0),h01=height(x0,z1),h11=height(x1,z1);float[][] q={{x0,h00,z0},{x1,h10,z0},{x0,h01,z1},{x1,h10,z0},{x1,h11,z1},{x0,h01,z1}};for(float[] p:q)for(float t:p)a[k++]=t;}return a;}
+    private float height(float x,float z){double hills=2.8*Math.sin(x*.055)*Math.cos(z*.047)+1.6*Math.sin((x+z)*.083)+.7*Math.cos(z*.13);double d=Math.sqrt(x*x+(z+12)*(z+12));double flatten=Math.max(0,Math.min(1,(d-13)/13));return (float)(hills*flatten+0.10*Math.sin(x*.18)*Math.cos(z*.15));}
     @Override public void onSurfaceChanged(GL10 gl,int w,int h){GLES30.glViewport(0,0,w,h);Matrix.perspectiveM(projection,0,68f,(float)w/h,.08f,180f);}
     @Override public void onDrawFrame(GL10 gl){
         long now=System.nanoTime();float dt=last==0?0.016f:Math.min(.04f,(now-last)/1e9f);last=now;
@@ -42,7 +42,7 @@ final class GameRenderer implements GLSurfaceView.Renderer {
         Matrix.setIdentityM(model,0);System.arraycopy(vp,0,mvp,0,16);GLES30.glUniformMatrix4fv(mvpLoc,1,false,mvp,0);
         GLES30.glUniform4f(colorLoc,.24f,.32f,.23f,1);GLES30.glEnableVertexAttribArray(0);GLES30.glVertexAttribPointer(0,3,GLES30.GL_FLOAT,false,0,vertices);GLES30.glDrawArrays(GLES30.GL_TRIANGLES,0,vertexCount);
 
-        // Piso industrial e faixa de circulação
+        drawWorldDecorations(now);\n\n        // Piso industrial e faixa de circulação
         drawBox(0,.08f,-10,20,.16f,12,.20f,.22f,.21f);
         drawBox(0,.18f,-10,18,.08f,10,.31f,.32f,.29f);
         drawBox(0,.235f,-10,1.8f,.025f,10,.78f,.61f,.12f);
@@ -230,6 +230,17 @@ final class GameRenderer implements GLSurfaceView.Renderer {
         // Brilho pulsante da boca do forno
         float furnaceGlow=.72f+.22f*(float)Math.sin(now/350_000_000.0);
         drawBox(5,1.18f,-8.34f,.56f,.56f,.025f,1.0f,.24f*furnaceGlow,.025f);
+    }
+    private void drawWorldDecorations(long now){
+        // Paredoes rochosos formando um vale amplo
+        for(int i=0;i<18;i++){double a=i*Math.PI*2/18.0;float x=(float)Math.cos(a)*(43+(i%3)*5),z=-12+(float)Math.sin(a)*(42+(i%4)*4);float h=8+(i%5)*2.4f,w=9+(i%4)*3,ground=height(x,z);drawBox(x,ground+h*.34f,z,w,h*.68f,w*.82f,.30f,.32f,.31f);drawBox(x+1.2f,ground+h*.72f,z-.4f,w*.58f,h*.42f,w*.52f,.36f,.37f,.35f);}
+        // Arvores distribuídas pelo mundo, mantendo livre o patio inicial
+        for(int i=0;i<115;i++){float x=(float)(Math.sin(i*91.7)*52.0),z=(float)(Math.cos(i*47.3)*55.0);if(x>-17&&x<17&&z>-25&&z<5)continue;float ground=height(x,z),size=.75f+(i%4)*.16f;drawCylinder(x,ground+1.0f*size,z,.18f*size,2.0f*size,.30f,.20f,.11f,7);drawBox(x,ground+2.65f*size,z,1.65f*size,2.0f*size,1.65f*size,.12f+(i%3)*.025f,.30f+(i%4)*.025f,.13f);drawBox(x+.12f,ground+3.35f*size,z-.08f,1.15f*size,1.45f*size,1.15f*size,.16f,.36f,.15f);}
+        // Rochas e afloramentos minerais
+        for(int i=0;i<42;i++){float x=(float)(Math.sin(i*17.1)*39.0),z=(float)(Math.cos(i*29.4)*43.0);if(x>-15&&x<15&&z>-24&&z<3)continue;float ground=height(x,z),sz=1.0f+(i%4)*.55f;drawBox(x,ground+sz*.32f,z,sz*1.8f,sz*.65f,sz*1.5f,.36f,.37f,.32f);if(i%4==0)drawBox(x+.18f,ground+sz*.78f,z-.1f,sz*.85f,sz*.55f,sz*.8f,.43f,.34f,.20f);}
+        // Lago lateral
+        drawBox(30,-.12f,-24,18,.10f,11,.10f,.36f,.48f);drawBox(30,-.06f,-24,14,.035f,7,.12f,.48f,.59f);
+        for(int i=0;i<8;i++){float x=22+i*2.0f;drawBox(x,-.02f,-24+(float)Math.sin(i*.8f)*1.2f,1.7f,.025f,.08f,.48f,.72f,.76f);}
     }
     private void drawCylinder(float x,float y,float z,float radius,float height,float r,float g,float b,int sides){
         float[] data=new float[sides*18*3]; int k=0;

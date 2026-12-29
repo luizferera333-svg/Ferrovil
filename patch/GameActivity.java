@@ -15,6 +15,7 @@ import android.widget.Button;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.widget.Toast;
 
 public final class GameActivity extends Activity {
     private GameSurface surface;
@@ -24,13 +25,13 @@ public final class GameActivity extends Activity {
     private int leftPointer=-1, rightPointer=-1;
     private TextView hud;
     private final Handler gameHandler=new Handler(Looper.getMainLooper());
-    private int oreCount, ingotCount, productionSeconds;
+    private int oreCount, ingotCount, productionSeconds, upgradeLevel;
     private boolean productionRunning;
     private final Runnable productionLoop=new Runnable(){
         @Override public void run(){
             if(!productionRunning || hud==null)return;
             productionSeconds++;
-            if(productionSeconds%2==0) oreCount++;
+            if(productionSeconds%(upgradeLevel>0?1:2)==0) oreCount++;
             if(productionSeconds%5==0 && oreCount>=3){oreCount-=3;ingotCount++;}
             hud.setText("FERROVALE  //  SETOR 01\nMINÉRIO: "+oreCount+"   LINGOTES: "+ingotCount+
                 "\nMineradora: extraindo  •  Esteira: transportando  •  Forno: "+(oreCount>=3?"fundindo":"aguardando minério")+
@@ -66,7 +67,7 @@ public final class GameActivity extends Activity {
     }
     private void saveProgress(){
         getSharedPreferences("ferrovale_save",MODE_PRIVATE).edit()
-            .putInt("ore",oreCount).putInt("ingots",ingotCount).apply();
+            .putInt("ore",oreCount).putInt("ingots",ingotCount).putInt("upgrade",upgradeLevel).apply();
     }
     private void showMenu() {
         productionRunning=false;gameHandler.removeCallbacks(productionLoop);saveProgress();
@@ -110,13 +111,21 @@ public final class GameActivity extends Activity {
     private void startGame() {
         root.removeAllViews();surface=new GameSurface();root.addView(surface);
         android.content.SharedPreferences saved=getSharedPreferences("ferrovale_save",MODE_PRIVATE);
-        oreCount=saved.getInt("ore",0);ingotCount=saved.getInt("ingots",0);productionSeconds=0;productionRunning=true;
+        oreCount=saved.getInt("ore",0);ingotCount=saved.getInt("ingots",0);upgradeLevel=saved.getInt("upgrade",0);productionSeconds=0;productionRunning=true;
         hud=text("FERROVALE  //  SETOR 01\nMINÉRIO: 0   LINGOTES: 0\nMineradora: iniciando produção\nArraste à esquerda para andar • à direita para olhar",12);
         hud.setGravity(Gravity.TOP|Gravity.LEFT);hud.setPadding(20,18,20,18);hud.setBackgroundColor(0x66091416);
         root.addView(hud,new FrameLayout.LayoutParams(-1,-2,Gravity.TOP));
         TextView pause=text("Ⅱ",24);pause.setBackgroundColor(0x99091416);
         FrameLayout.LayoutParams pp=new FrameLayout.LayoutParams(58,58,Gravity.RIGHT|Gravity.TOP);pp.setMargins(0,12,12,0);root.addView(pause,pp);
-        pause.setOnClickListener(v->showMenu());root.setOnTouchListener((v,e)->handleTouch(v,e));
+        pause.setOnClickListener(v->showMenu());
+        Button upgrade=new Button(this);upgrade.setText("MELHORAR MINERADORA • 5 LINGOTES");styleButton(upgrade,false);
+        FrameLayout.LayoutParams up=new FrameLayout.LayoutParams(-1,52,Gravity.BOTTOM);up.setMargins(18,0,18,18);root.addView(upgrade,up);
+        upgrade.setOnClickListener(v->{
+            if(ingotCount<5){Toast.makeText(this,"Você precisa de 5 lingotes.",Toast.LENGTH_SHORT).show();return;}
+            ingotCount-=5;upgradeLevel++;saveProgress();
+            Toast.makeText(this,"Mineradora melhorada! Extração acelerada.",Toast.LENGTH_SHORT).show();
+        });
+        root.setOnTouchListener((v,e)->handleTouch(v,e));
         gameHandler.removeCallbacks(productionLoop);gameHandler.postDelayed(productionLoop,1000);
     }
     private boolean handleTouch(View v, MotionEvent e) {

@@ -39,21 +39,98 @@ final class GameRenderer implements GLSurfaceView.Renderer {
         float dx=(float)Math.sin(lookYaw)*(float)Math.cos(lookPitch),dy=(float)Math.sin(lookPitch),dz=-(float)Math.cos(lookYaw)*(float)Math.cos(lookPitch);
         Matrix.setLookAtM(view,0,eyeX,eyeY,eyeZ,eyeX+dx,eyeY+dy,eyeZ+dz,0,1,0);Matrix.multiplyMM(vp,0,projection,0,view,0);
         GLES30.glClear(GLES30.GL_COLOR_BUFFER_BIT|GLES30.GL_DEPTH_BUFFER_BIT);GLES30.glUseProgram(program);
-        Matrix.setIdentityM(model,0);System.arraycopy(vp,0,mvp,0,16);GLES30.glUniformMatrix4fv(mvpLoc,1,false,mvp,0);GLES30.glUniform4f(colorLoc,.24f,.32f,.23f,1);GLES30.glEnableVertexAttribArray(0);GLES30.glVertexAttribPointer(0,3,GLES30.GL_FLOAT,false,0,vertices);GLES30.glDrawArrays(GLES30.GL_TRIANGLES,0,vertexCount);
-        drawBox(0,.08f,-10,20,.16f,12,.20f,.22f,.21f); drawBox(0,.18f,-10,18,.08f,10,.31f,.32f,.29f);
-        drawBox(-1,.75f,-6,11,.22f,1.15f,.13f,.15f,.15f); drawBox(-1,.90f,-6,10.7f,.08f,.95f,.55f,.43f,.23f);
-        for(int i=0;i<9;i++) drawBox(-6+i*1.25f,.48f,-6,.12f,.62f,1.05f,.24f,.27f,.27f);
-        drawBox(-5,1.35f,-10,3.1f,2.5f,3.0f,.27f,.32f,.34f); drawBox(-5,2.72f,-10,2.2f,.22f,2.1f,.47f,.49f,.46f);
-        drawBox(-5,.55f,-10,3.5f,.35f,3.4f,.12f,.14f,.15f); drawBox(-5,1.45f,-8.42f,1.2f,.85f,.12f,.77f,.42f,.12f);
-        drawBox(1,1.4f,-11,3.2f,2.7f,3.1f,.34f,.29f,.22f); drawBox(1,3.05f,-11,1.15f,.65f,1.15f,.25f,.27f,.27f);
-        drawBox(1,4.0f,-11,.72f,1.35f,.72f,.34f,.36f,.36f); drawBox(1,4.72f,-11,.95f,.16f,.95f,.16f,.18f,.18f);
-        drawBox(1,1.5f,-9.38f,1.5f,1.0f,.12f,.83f,.48f,.10f);
-        drawBox(5,1.55f,-10,2.2f,3.1f,2.2f,.38f,.43f,.43f); drawBox(5,3.2f,-10,2.0f,.25f,2.0f,.53f,.57f,.55f);
-        drawBox(5,3.65f,-10,1.55f,.65f,1.55f,.30f,.35f,.36f);
-        drawBox(3.8f,2.65f,-8.7f,3.8f,.18f,.18f,.55f,.58f,.55f); drawBox(3.0f,2.35f,-8.7f,.18f,.75f,.18f,.55f,.58f,.55f);
-        for(int i=0;i<5;i++){drawBox(-7+i*3.5f,.55f,-14,.18f,1.1f,.18f,.76f,.43f,.10f);drawBox(-7+i*3.5f,1.15f,-14,.32f,.18f,.32f,.85f,.72f,.30f);}
-        drawBox(0,1.7f,-20,14,3.4f,5,.25f,.29f,.30f); drawBox(0,3.5f,-20,14,.22f,5,.38f,.40f,.38f);
-        for(int i=-5;i<=5;i+=2) drawBox(i,1.8f,-17.42f,.12f,2.9f,.10f,.65f,.67f,.62f);
+        Matrix.setIdentityM(model,0);System.arraycopy(vp,0,mvp,0,16);GLES30.glUniformMatrix4fv(mvpLoc,1,false,mvp,0);
+        GLES30.glUniform4f(colorLoc,.24f,.32f,.23f,1);GLES30.glEnableVertexAttribArray(0);GLES30.glVertexAttribPointer(0,3,GLES30.GL_FLOAT,false,0,vertices);GLES30.glDrawArrays(GLES30.GL_TRIANGLES,0,vertexCount);
+
+        // Piso industrial e faixa de circulação
+        drawBox(0,.08f,-10,20,.16f,12,.20f,.22f,.21f);
+        drawBox(0,.18f,-10,18,.08f,10,.31f,.32f,.29f);
+        drawBox(0,.235f,-10,1.8f,.025f,10,.78f,.61f,.12f);
+        for(int z=-14;z<-5;z+=2) drawBox(0,.255f,z,.10f,.025f,.85f,.12f,.13f,.12f);
+
+        // Esteira transportadora: correia, longarinas, roletes e pés
+        drawBox(-1,.75f,-6,11,.22f,1.15f,.10f,.12f,.12f);
+        drawBox(-1,.90f,-6,10.7f,.08f,.95f,.62f,.48f,.25f);
+        drawBox(-1,1.02f,-6,10.8f,.07f,.08f,.75f,.58f,.18f);
+        for(int i=0;i<9;i++){
+            float x=-5.8f+i*1.2f;
+            drawBox(x,.48f,-6,.13f,.62f,1.05f,.22f,.25f,.25f);
+            drawCylinder(x,.87f,-6,.13f,.72f,.22f,.23f,.23f,12);
+        }
+
+        // Mineradora de perfuração com torre, cabine, trilhos e broca
+        drawBox(-5,.55f,-10,3.5f,.35f,3.4f,.10f,.12f,.13f);
+        drawBox(-6.15f,.35f,-10,1.0f,.30f,2.7f,.20f,.22f,.22f);
+        drawBox(-3.85f,.35f,-10,1.0f,.30f,2.7f,.20f,.22f,.22f);
+        drawBox(-5,1.35f,-10,3.1f,2.5f,3.0f,.25f,.30f,.31f);
+        drawBox(-5,2.72f,-10,2.2f,.22f,2.1f,.48f,.50f,.46f);
+        drawBox(-5,1.45f,-8.42f,1.2f,.85f,.12f,.76f,.43f,.12f);
+        drawBox(-5,3.35f,-10,1.15f,.35f,1.15f,.18f,.20f,.20f);
+        drawBox(-5,4.75f,-10,.38f,2.65f,.38f,.72f,.54f,.12f);
+        drawBox(-5,6.12f,-10,1.1f,.25f,1.1f,.24f,.27f,.27f);
+        drawCylinder(-5,1.10f,-10,.22f,2.2f,.58f,.60f,.58f,12);
+        drawBox(-5,2.15f,-10,.75f,.20f,.75f,.78f,.59f,.12f);
+
+        // Triturador: funil superior, câmara e descarga
+        drawBox(1,1.4f,-11,3.2f,2.7f,3.1f,.29f,.27f,.22f);
+        drawBox(1,3.05f,-11,1.15f,.65f,1.15f,.22f,.25f,.25f);
+        drawBox(1,4.0f,-11,.72f,1.35f,.72f,.30f,.33f,.33f);
+        drawBox(1,4.72f,-11,.95f,.16f,.95f,.13f,.15f,.15f);
+        drawBox(1,1.5f,-9.38f,1.5f,1.0f,.12f,.85f,.48f,.10f);
+        drawBox(1,.72f,-8.4f,.75f,.65f,1.5f,.15f,.17f,.17f);
+        drawCylinder(1,1.8f,-11,.58f,1.2f,.72f,.34f,.12f,16);
+
+        // Forno de fundição com porta incandescente e chaminé
+        drawBox(5,1.55f,-10,2.8f,3.1f,2.7f,.32f,.36f,.37f);
+        drawBox(5,3.2f,-10,2.3f,.25f,2.2f,.48f,.51f,.48f);
+        drawBox(5,1.15f,-8.60f,1.25f,1.25f,.12f,.95f,.34f,.06f);
+        drawBox(5,1.15f,-8.51f,.75f,.78f,.08f,.98f,.57f,.12f);
+        drawBox(5,3.75f,-10,1.05f,.9f,1.05f,.26f,.29f,.29f);
+        drawCylinder(5,4.2f,-10,.48f,3.4f,.29f,.31f,.31f,16);
+        drawCylinder(5,5.95f,-10,.62f,.28f,.16f,.18f,.18f,16);
+
+        // Tanques de armazenamento e tubulações
+        drawCylinder(8,1.45f,-13,1.0f,2.9f,.60f,.65f,.64f,20);
+        drawCylinder(8,2.95f,-13,1.08f,.18f,.35f,.38f,.37f,20);
+        drawCylinder(10.5f,1.1f,-13,.72f,2.2f,.48f,.53f,.52f,20);
+        drawBox(8,3.15f,-13,.16f,.65f,.16f,.68f,.70f,.66f);
+        drawBox(6.8f,2.2f,-12,2.4f,.18f,.18f,.67f,.70f,.66f);
+        drawBox(9.6f,2.0f,-13,2.2f,.16f,.16f,.67f,.70f,.66f);
+        drawBox(7.1f,.55f,-14,.18f,1.1f,.18f,.78f,.49f,.12f);
+        drawBox(10.1f,.55f,-14,.18f,1.1f,.18f,.78f,.49f,.12f);
+
+        // Galpão de manutenção com pórticos e cobertura
+        drawBox(0,1.7f,-20,14,3.4f,5,.22f,.26f,.27f);
+        drawBox(0,3.5f,-20,14,.22f,5,.38f,.41f,.40f);
+        drawBox(0,1.45f,-17.42f,7.2f,2.8f,.12f,.12f,.15f,.15f);
+        for(int i=-6;i<=6;i+=3){
+            drawBox(i,1.8f,-17.35f,.16f,3.1f,.16f,.72f,.52f,.13f);
+            drawBox(i,3.35f,-20, .16f,.22f,5.2f,.72f,.52f,.13f);
+        }
+        drawBox(0,1.4f,-17.25f,3.2f,2.6f,.08f,.25f,.30f,.30f);
+        drawBox(0,1.4f,-17.18f,2.5f,2.0f,.06f,.13f,.17f,.17f);
+
+        // Sinalização de segurança e luminárias
+        for(int i=-6;i<=6;i+=3){
+            drawBox(i,.48f,-14,.18f,.95f,.18f,.82f,.57f,.10f);
+            drawBox(i,1.0f,-14,.35f,.18f,.35f,.92f,.78f,.34f);
+        }
+        drawBox(-8,.9f,-8,.12f,1.8f,.12f,.65f,.68f,.65f);
+        drawBox(-8,1.82f,-8,.65f,.16f,.65f,.82f,.69f,.28f);
+    }
+    private void drawCylinder(float x,float y,float z,float radius,float height,float r,float g,float b,int sides){
+        float[] data=new float[sides*18*3]; int k=0;
+        for(int i=0;i<sides;i++){
+            double a=i*Math.PI*2/sides, c=(i+1)*Math.PI*2/sides;
+            float x1=(float)Math.cos(a)*radius+x,z1=(float)Math.sin(a)*radius+z;
+            float x2=(float)Math.cos(c)*radius+x,z2=(float)Math.sin(c)*radius+z;
+            float bottom=y-height*.5f, top=y+height*.5f;
+            float[][] tri={{x1,bottom,z1},{x2,bottom,z2},{x2,top,z2},{x1,bottom,z1},{x2,top,z2},{x1,top,z1},
+                {x,top,z},{x1,top,z1},{x2,top,z2},{x,bottom,z},{x2,bottom,z2},{x1,bottom,z1}};
+            for(float[] p:tri)for(float q:p)data[k++]=q;
+        }
+        ByteBuffer bb=ByteBuffer.allocateDirect(data.length*4).order(ByteOrder.nativeOrder());FloatBuffer fb=bb.asFloatBuffer();fb.put(data).position(0);
+        GLES30.glUniform4f(colorLoc,r,g,b,1);GLES30.glVertexAttribPointer(0,3,GLES30.GL_FLOAT,false,0,fb);GLES30.glDrawArrays(GLES30.GL_TRIANGLES,0,data.length/3);
     }
     private void drawBox(float x,float y,float z,float sx,float sy,float sz,float r,float g,float b){
         float[] p={-1,-1,-1,1,-1,-1,1,1,-1,-1,-1,-1,1,1,-1,-1,1,-1,-1,-1,1,1,-1,1,1,1,1,-1,-1,1,1,1,1,-1,1,1,-1,-1,-1,-1,1,-1,-1,1,1,-1,-1,-1,-1,1,1,-1,1,1,1,-1,-1,-1,1,-1,-1,1,1,-1,-1,-1,1,1,-1,1,1,1,-1,1,-1,-1,-1,-1,1,-1,1,1,1,1,-1,-1,-1,1,1,1,-1,1,1};

@@ -64,7 +64,12 @@ public final class GameActivity extends Activity {
         d.setCornerRadius(16);d.setStroke(2,primary?0xFFFFD77D:0xFF52696A);b.setBackground(d);
         b.setElevation(5);
     }
+    private void saveProgress(){
+        getSharedPreferences("ferrovale_save",MODE_PRIVATE).edit()
+            .putInt("ore",oreCount).putInt("ingots",ingotCount).apply();
+    }
     private void showMenu() {
+        productionRunning=false;gameHandler.removeCallbacks(productionLoop);saveProgress();
         root.removeAllViews();
         root.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,
             new int[]{0xFF263B3D,0xFF101719,0xFF080D0F}));
@@ -79,7 +84,7 @@ public final class GameActivity extends Activity {
         TextView detail=label("Uma nova fronteira industrial espera por você.",10,0xFFB4C2BE);
         Button play=new Button(this);play.setText("▶   INICIAR EXPEDIÇÃO");styleButton(play,true);play.setOnClickListener(v->startGame());
         Button settings=new Button(this);settings.setText("⚙   CONFIGURAÇÕES");styleButton(settings,false);settings.setOnClickListener(v->showSettings());
-        TextView foot=label("VERSÃO ALPHA 0.3  •  PROGRESSO NÃO SALVO",8,0xFF81918D);
+        TextView foot=label("VERSÃO ALPHA 0.4  •  SALVAMENTO AUTOMÁTICO",8,0xFF81918D);
         panel.addView(mark,new LinearLayout.LayoutParams(-1,-2));panel.addView(logo,new LinearLayout.LayoutParams(-1,-2));panel.addView(sub,new LinearLayout.LayoutParams(-1,-2));
         LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,2);lp.setMargins(12,14,12,12);panel.addView(line,lp);
         panel.addView(desc,new LinearLayout.LayoutParams(-1,-2));panel.addView(detail,new LinearLayout.LayoutParams(-1,-2));
@@ -104,7 +109,8 @@ public final class GameActivity extends Activity {
     }
     private void startGame() {
         root.removeAllViews();surface=new GameSurface();root.addView(surface);
-        oreCount=0;ingotCount=0;productionSeconds=0;productionRunning=true;
+        android.content.SharedPreferences saved=getSharedPreferences("ferrovale_save",MODE_PRIVATE);
+        oreCount=saved.getInt("ore",0);ingotCount=saved.getInt("ingots",0);productionSeconds=0;productionRunning=true;
         hud=text("FERROVALE  //  SETOR 01\nMINÉRIO: 0   LINGOTES: 0\nMineradora: iniciando produção\nArraste à esquerda para andar • à direita para olhar",12);
         hud.setGravity(Gravity.TOP|Gravity.LEFT);hud.setPadding(20,18,20,18);hud.setBackgroundColor(0x66091416);
         root.addView(hud,new FrameLayout.LayoutParams(-1,-2,Gravity.TOP));
@@ -131,7 +137,7 @@ public final class GameActivity extends Activity {
         if(surface!=null)surface.setInput(moveX,moveY,lookX,lookY);return true;
     }
     private static float clamp(float x){return Math.max(-1f,Math.min(1f,x));}
-    @Override protected void onPause(){productionRunning=false;gameHandler.removeCallbacks(productionLoop);super.onPause();if(surface!=null)surface.onPause();}
+    @Override protected void onPause(){productionRunning=false;gameHandler.removeCallbacks(productionLoop);saveProgress();super.onPause();if(surface!=null)surface.onPause();}
     @Override protected void onResume(){super.onResume();if(surface!=null)surface.onResume();}
     private final class GameSurface extends GLSurfaceView {
         private final GameRenderer renderer;

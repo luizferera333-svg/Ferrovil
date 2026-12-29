@@ -30,7 +30,7 @@ public final class GameActivity extends Activity {
         setContentView(root);
     }
     private TextView text(String value, int size) {
-        TextView t=new TextView(this); t.setText(value); t.setTextColor(Color.WHITE); t.setTextSize(size); t.setGravity(Gravity.CENTER); return t;
+        TextView t=new TextView(this); t.setText(value); t.setTextColor(Color.WHITE); t.setTextSize(size); t.setGravity(Gravity.CENTER); t.setTextAlignment(View.TEXT_ALIGNMENT_CENTER); t.setIncludeFontPadding(false); return t;
     }
     private GradientDrawable shape(int color,int stroke){
         GradientDrawable d=new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{0xFF26383A,0xFF10191B});
@@ -40,7 +40,7 @@ public final class GameActivity extends Activity {
         TextView t=text(value,size);t.setTextColor(color);return t;
     }
     private void styleButton(Button b,boolean primary){
-        b.setAllCaps(false);b.setTextSize(15);b.setTypeface(Typeface.DEFAULT,Typeface.BOLD);
+        b.setAllCaps(false);b.setGravity(Gravity.CENTER);b.setTextAlignment(View.TEXT_ALIGNMENT_CENTER);b.setTextSize(15);b.setTypeface(Typeface.DEFAULT,Typeface.BOLD);
         b.setTextColor(primary?0xFF10191B:Color.WHITE);
         GradientDrawable d=new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
             primary?new int[]{0xFFFFC34D,0xFFE28A24}:new int[]{0xFF34494B,0xFF243437});
@@ -63,12 +63,12 @@ public final class GameActivity extends Activity {
         Button play=new Button(this);play.setText("▶   INICIAR EXPEDIÇÃO");styleButton(play,true);play.setOnClickListener(v->startGame());
         Button settings=new Button(this);settings.setText("⚙   CONFIGURAÇÕES");styleButton(settings,false);settings.setOnClickListener(v->showSettings());
         TextView foot=label("VERSÃO ALPHA 0.3  •  PROGRESSO NÃO SALVO",8,0xFF81918D);
-        panel.addView(mark);panel.addView(logo);panel.addView(sub);
+        panel.addView(mark,new LinearLayout.LayoutParams(-1,-2));panel.addView(logo,new LinearLayout.LayoutParams(-1,-2));panel.addView(sub,new LinearLayout.LayoutParams(-1,-2));
         LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,2);lp.setMargins(12,14,12,12);panel.addView(line,lp);
-        panel.addView(desc);panel.addView(detail);
+        panel.addView(desc,new LinearLayout.LayoutParams(-1,-2));panel.addView(detail,new LinearLayout.LayoutParams(-1,-2));
         LinearLayout.LayoutParams bp=new LinearLayout.LayoutParams(-1,50);bp.setMargins(0,18,0,8);panel.addView(play,bp);
         LinearLayout.LayoutParams sp=new LinearLayout.LayoutParams(-1,46);sp.setMargins(0,0,0,14);panel.addView(settings,sp);
-        panel.addView(foot);
+        panel.addView(foot,new LinearLayout.LayoutParams(-1,-2));
         FrameLayout.LayoutParams p=new FrameLayout.LayoutParams(-1,-2,Gravity.CENTER);p.setMargins(22,0,22,0);root.addView(panel,p);
     }
     private void showSettings() {
@@ -76,9 +76,9 @@ public final class GameActivity extends Activity {
         LinearLayout panel=new LinearLayout(this);panel.setOrientation(1);panel.setGravity(Gravity.CENTER);
         panel.setPadding(18,20,18,18);panel.setBackground(shape(0xEE101A1C,0xFF52696A));
         TextView title=text("CONFIGURAÇÕES",21);title.setTypeface(Typeface.DEFAULT,Typeface.BOLD);
-        panel.addView(title);panel.addView(label("QUALIDADE GRÁFICA",11,0xFFFFC34D));
-        panel.addView(text("Alta (experimental)",16));
-        panel.addView(label("CONTROLES",11,0xFFFFC34D));
+        panel.addView(title,new LinearLayout.LayoutParams(-1,-2));panel.addView(label("QUALIDADE GRÁFICA",11,0xFFFFC34D),new LinearLayout.LayoutParams(-1,-2));
+        panel.addView(text("Alta (experimental)",16),new LinearLayout.LayoutParams(-1,-2));
+        panel.addView(label("CONTROLES",11,0xFFFFC34D),new LinearLayout.LayoutParams(-1,-2));
         panel.addView(text("Lado esquerdo: movimentação\nLado direito: câmera",14));
         Button back=new Button(this);back.setText("VOLTAR AO MENU");styleButton(back,false);
         LinearLayout.LayoutParams bp=new LinearLayout.LayoutParams(-1,48);bp.setMargins(0,18,0,0);panel.addView(back,bp);

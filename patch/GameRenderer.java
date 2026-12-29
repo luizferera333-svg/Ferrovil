@@ -304,6 +304,27 @@ final class GameRenderer implements GLSurfaceView.Renderer {
             float size=.55f+(i%4)*.22f;
             drawRock(rx,gy+size*.28f,z,size*1.5f,size*.75f,size*1.3f,800+i,.35f,.37f,.34f);
         }
+        // Pequenas quedas d'agua no leito: cortinas verticais e espuma animada.
+        for(int fall=0;fall<2;fall++){
+            float fz=-42+fall*74;
+            float fx=riverX(fz);
+            float top=height(fx,fz)+.30f;
+            float bottom=top-2.25f;
+            float phase=now/1000000000f*2.4f+fall*1.7f;
+            float shift=(float)Math.sin(phase)*.16f;
+            float half=2.05f;
+            float[] sheet={
+                fx-half,top,fz, fx+half,top,fz, fx+half+shift,bottom,fz+.10f,
+                fx-half,top,fz, fx+half+shift,bottom,fz+.10f, fx-half+shift,bottom,fz+.10f
+            };
+            drawRaw(sheet,.22f,.62f,.70f);
+            drawBox(fx+shift*.5f,bottom+.12f,fz+.18f,4.5f,.20f,1.0f,.48f,.72f,.72f);
+            for(int spray=0;spray<5;spray++){
+                float sx=fx-1.5f+spray*.72f+(float)Math.sin(phase+spray)*.18f;
+                float sy=bottom+.30f+(float)Math.abs(Math.sin(phase*1.4f+spray))*.55f;
+                drawBox(sx,sy,fz+.34f,.16f,.22f,.12f,.62f,.78f,.80f);
+            }
+        }
         // Veios minerais expostos: ferro ferruginoso e cobre esverdeado.
         for(int i=0;i<24;i++){
             float angle=i*2.3999632f,radius=48+(i%5)*12;

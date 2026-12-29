@@ -127,6 +127,58 @@ final class GameRenderer implements GLSurfaceView.Renderer {
         }
         drawBox(-8,.9f,-8,.12f,1.8f,.12f,.65f,.68f,.65f);
         drawBox(-8,1.82f,-8,.65f,.16f,.65f,.82f,.69f,.28f);
+
+        // Detalhamento industrial: chassi, reforços, motores e painéis de manutenção
+        // Mineradora: esteiras laterais, roletes, guias da coluna e conjunto hidráulico
+        for(int side=-1;side<=1;side+=2){
+            float sx=-5+side*1.72f;
+            drawBox(sx,.48f,-10, .22f,.48f,3.0f,.16f,.18f,.18f);
+            for(int rz=0;rz<4;rz++) drawCylinder(sx,.52f,-11.15f+rz*.76f,.20f,.16f,.38f,.40f,.39f,12);
+            drawBox(sx,1.55f,-10,.12f,2.05f,.12f,.72f,.75f,.72f);
+            drawBox(sx,2.55f,-10,.28f,.12f,.30f,.88f,.59f,.12f);
+        }
+        drawBox(-5,3.95f,-10,.82f,.16f,.82f,.14f,.16f,.16f);
+        drawBox(-5,4.10f,-10,.22f,.30f,.22f,.86f,.62f,.14f);
+        drawCylinder(-5,2.95f,-10,.16f,.62f,.78f,.80f,.78f,12);
+        drawBox(-5,1.05f,-8.30f,.72f,.65f,.12f,.18f,.22f,.23f);
+        drawBox(-5,1.08f,-8.22f,.48f,.42f,.05f,.10f,.46f,.53f);
+        drawBox(-5.72f,.72f,-8.18f,.12f,.12f,.12f,.90f,.64f,.12f);
+
+        // Triturador: funil inclinado em camadas, motor lateral e proteções
+        drawBox(-.72f,2.75f,-11, .22f,1.65f,1.55f,.40f,.42f,.39f);
+        drawBox(2.72f,2.75f,-11, .22f,1.65f,1.55f,.40f,.42f,.39f);
+        drawBox(1,2.10f,-9.38f,2.55f,.16f,.16f,.78f,.59f,.12f);
+        drawBox(2.85f,1.35f,-11,.85f,.72f,.90f,.13f,.16f,.17f);
+        drawCylinder(3.35f,1.35f,-11,.32f,.72f,.72f,.75f,.72f,16);
+        drawBox(1,4.88f,-11,1.25f,.18f,1.25f,.75f,.58f,.12f);
+        drawBox(1,4.99f,-11,.72f,.08f,.72f,.16f,.18f,.18f);
+
+        // Forno: moldura da boca, travessas, válvulas e reforços da chaminé
+        drawBox(5,1.10f,-8.48f,1.55f,.12f,.16f,.20f,.22f,.22f);
+        drawBox(4.30f,1.55f,-8.48f,.12f,.95f,.16f,.20f,.22f,.22f);
+        drawBox(5.70f,1.55f,-8.48f,.12f,.95f,.16f,.20f,.22f,.22f);
+        drawBox(5,2.02f,-8.48f,1.55f,.12f,.16f,.20f,.22f,.22f);
+        drawCylinder(5.72f,2.65f,-9.0f,.22f,.35f,.78f,.60f,.13f,12);
+        drawBox(5.72f,2.88f,-9.0f,.42f,.08f,.12f,.78f,.60f,.13f);
+        drawBox(5,4.85f,-10,1.02f,.12f,1.02f,.18f,.20f,.20f);
+        drawBox(5,5.18f,-10,.78f,.12f,.78f,.18f,.20f,.20f);
+
+        // Tubulações de processo, flanges e válvulas manuais
+        drawCylinder(7.05f,2.18f,-12.0f,.14f,1.35f,.72f,.75f,.70f,16);
+        drawCylinder(7.05f,2.85f,-12.0f,.23f,.12f,.86f,.61f,.13f,16);
+        drawCylinder(9.65f,1.75f,-13.0f,.16f,1.10f,.72f,.75f,.70f,16);
+        drawBox(7.05f,1.35f,-12.0f,.48f,.10f,.48f,.18f,.20f,.20f);
+        drawBox(9.65f,1.20f,-13.0f,.48f,.10f,.48f,.18f,.20f,.20f);
+        drawBox(8.30f,2.25f,-11.80f,.16f,.16f,.48f,.88f,.62f,.13f);
+
+        // Esteira: proteções laterais e estações de roletes adicionais
+        for(int i=0;i<8;i++){
+            float x=-5.4f+i*1.25f;
+            drawBox(x,1.12f,-6,.06f,.22f,1.18f,.72f,.55f,.14f);
+            drawCylinder(x,.78f,-6,.12f,.78f,.35f,.37f,.35f,12);
+        }
+        drawBox(-1,.62f,-6,10.4f,.10f,1.22f,.08f,.09f,.09f);
+        drawBox(4.25f,.88f,-6,.18f,.55f,1.22f,.82f,.58f,.12f);
     }
     private void drawCylinder(float x,float y,float z,float radius,float height,float r,float g,float b,int sides){
         float[] data=new float[sides*18*3]; int k=0;

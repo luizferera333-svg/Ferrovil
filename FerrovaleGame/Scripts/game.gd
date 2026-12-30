@@ -8,7 +8,7 @@ const EXTRACTOR_SCRIPT = preload("res://Scripts/extractor.gd")
 
 var player: CharacterBody3D
 var ui
-var inventory := {"Ferro": 0, "Cobre": 0, "Pedra": 0, "Biomassa": 0, "Lingote": 0, "Placa": 0, "Haste": 0}
+var inventory := {"Ferro": 0, "Cobre": 0, "Pedra": 0, "Biomassa": 0, "Lingote": 0, "Placa": 0, "Haste": 0, "Fio": 0, "Placa reforçada": 0, "Engrenagem": 0}
 var machines: Array[Node3D] = []
 var extractors: Array[Node3D] = []
 var world_time := 0.0
@@ -378,6 +378,27 @@ func place_machine(machine_type: String, world_position: Vector3, rotation_y: fl
 			output = "Haste"
 			inputs = {"Placa": 1, "Cobre": 1}
 			cost = {"Ferro": 10, "Cobre": 5}
+		"Bobinadora":
+			label = "Bobinadora de cobre"
+			color = Color(0.72, 0.34, 0.13)
+			output = "Fio"
+			inputs = {"Cobre": 2}
+			cycle = 3.5
+			cost = {"Ferro": 7, "Cobre": 6}
+		"Prensa":
+			label = "Prensa industrial"
+			color = Color(0.42, 0.48, 0.55)
+			output = "Placa reforçada"
+			inputs = {"Lingote": 3}
+			cycle = 5.5
+			cost = {"Ferro": 9, "Pedra": 4}
+		"Fábrica de engrenagens":
+			label = "Fábrica de engrenagens"
+			color = Color(0.35, 0.48, 0.38)
+			output = "Engrenagem"
+			inputs = {"Placa": 1, "Haste": 1}
+			cycle = 7.0
+			cost = {"Ferro": 12, "Cobre": 6}
 		_:
 			return "Construção desconhecida."
 	for resource in cost:
@@ -439,6 +460,24 @@ func place_free_conveyor(start: Vector3, finish: Vector3) -> String:
 		return "Não foi possível identificar o material da origem."
 	free_conveyors.append(belt)
 	return "Esteira conectada: %s → %s." % [source.name, destination.name]
+
+func collect_machine_outputs() -> String:
+	var collected: Dictionary = {}
+	for machine in machines:
+		if not is_instance_valid(machine):
+			continue
+		var amount: int = int(machine.output_buffer)
+		if amount > 0:
+			var resource: String = str(machine.output_resource)
+			inventory[resource] = int(inventory.get(resource, 0)) + amount
+			collected[resource] = int(collected.get(resource, 0)) + amount
+			machine.output_buffer = 0
+	if collected.is_empty():
+		return "Nenhum produto pronto para recolher."
+	var parts: PackedStringArray = []
+	for resource in collected:
+		parts.append("%d %s" % [int(collected[resource]), str(resource)])
+	return "Produtos recolhidos: " + ", ".join(parts) + "."
 
 func _nearest_transfer_node(point: Vector3, max_distance: float) -> Node3D:
 	var nearest: Node3D = null

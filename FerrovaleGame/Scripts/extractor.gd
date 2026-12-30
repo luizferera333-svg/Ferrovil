@@ -45,17 +45,18 @@ func process_extractor(delta: float, game) -> void:
 		active = false
 		status_label.text = "JAZIDA ESGOTADA"
 		return
-	if game.power_used + power_required > game.power_capacity:
+	var effective_power: float = power_required * float(game.extraction_power_multiplier)
+	if game.power_used + effective_power > game.power_capacity:
 		active = false
 		status_label.text = "SEM ENERGIA"
 		return
-	game.power_used += power_required
+	game.power_used += effective_power
 	active = true
 	extraction_clock += delta
 	status_label.text = "EXTRAINDO " + resource_name.to_upper() + " | ESTOQUE %d" % output_buffer
 	lamp_material.albedo_color = Color(0.1, 1.0, 0.2)
 	lamp_material.emission = Color(0.05, 0.9, 0.1)
-	if extraction_clock >= extraction_interval:
+	if extraction_clock >= extraction_interval * float(game.extraction_interval_multiplier):
 		extraction_clock = 0.0
 		deposit.set_meta("remaining", int(deposit.get_meta("remaining", 0)) - 1)
 		output_buffer += 1

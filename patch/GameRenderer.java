@@ -19,7 +19,7 @@ final class GameRenderer implements GLSurfaceView.Renderer {
     private int vertexCount;
     void setInput(float x,float y,float a,float b){inputX=x;inputY=y;yaw=a;pitch=b;}
     @Override public void onSurfaceCreated(GL10 gl,EGLConfig config){
-        GLES30.glClearColor(0.47f,0.61f,0.70f,1f); GLES30.glEnable(GLES30.GL_DEPTH_TEST);
+        GLES30.glClearColor(0.55f,0.70f,0.80f,1f); GLES30.glEnable(GLES30.GL_DEPTH_TEST);
         String vs="#version 300 es\n"+
             "layout(location=0) in vec3 p; uniform mat4 uMVP; out vec3 vWorld;\n"+
             "void main(){vWorld=p;gl_Position=uMVP*vec4(p,1.0);}";
@@ -35,16 +35,16 @@ final class GameRenderer implements GLSurfaceView.Renderer {
             "float grain=hash31(floor(vWorld*vec3(31.0,47.0,31.0)));float broad=sin(vWorld.x*2.1+sin(vWorld.z*1.7))*sin(vWorld.y*3.0+vWorld.z);\n"+
             "vec3 albedo=uColor.rgb*(.91+.10*grain+.025*broad);\n"+
             "if(distance(uColor.rgb,vec3(.10,.38,.48))<.08){float wave1=sin(vWorld.x*.72+uTime*1.8+sin(vWorld.z*.24));float wave2=sin(vWorld.z*1.13-uTime*1.25+vWorld.x*.18);float ripple=wave1*wave2;albedo*=.91+.10*ripple;albedo+=vec3(.025,.055,.065)*max(ripple,0.0);}\n"+
-            "if(distance(uColor.rgb,vec3(.24,.32,.23))<.055){float slope=1.0-max(N.y,0.0);float high=smoothstep(5.0,17.0,vWorld.y);float radial=length(vWorld.xz);float dry=smoothstep(42.0,115.0,abs(vWorld.x)+abs(vWorld.z)*.32);float forest=1.0-smoothstep(18.0,72.0,abs(vWorld.x-(-92.0))+abs(vWorld.z+12.0)*.72);float plateau=smoothstep(48.0,105.0,vWorld.x+vWorld.z*.30);vec3 grass=mix(vec3(.19,.31,.15),vec3(.31,.35,.19),dry);grass=mix(grass,vec3(.12,.25,.13),forest*.78);grass=mix(grass,vec3(.43,.30,.16),plateau*.72);vec3 soil=mix(vec3(.30,.23,.15),vec3(.39,.25,.14),plateau);vec3 stone=mix(vec3(.34,.35,.32),vec3(.43,.36,.27),plateau);albedo=mix(grass,soil,smoothstep(.12,.48,slope)*.72);albedo=mix(albedo,stone,smoothstep(.38,.72,slope)*.82);albedo=mix(albedo,vec3(.43,.43,.40),high*.48);albedo*=.91+.10*grain+.025*broad;}\n"+
+            "if(distance(uColor.rgb,vec3(.24,.32,.23))<.055){float slope=1.0-max(N.y,0.0);float high=smoothstep(5.0,17.0,vWorld.y);float radial=length(vWorld.xz);float dry=smoothstep(42.0,115.0,abs(vWorld.x)+abs(vWorld.z)*.32);float forest=1.0-smoothstep(18.0,72.0,abs(vWorld.x-(-92.0))+abs(vWorld.z+12.0)*.72);float plateau=smoothstep(48.0,105.0,vWorld.x+vWorld.z*.30);vec3 grass=mix(vec3(.27,.42,.19),vec3(.40,.46,.24),dry);grass=mix(grass,vec3(.17,.34,.17),forest*.78);grass=mix(grass,vec3(.49,.37,.20),plateau*.72);vec3 soil=mix(vec3(.38,.29,.19),vec3(.48,.33,.18),plateau);vec3 stone=mix(vec3(.42,.44,.40),vec3(.51,.44,.33),plateau);albedo=mix(grass,soil,smoothstep(.12,.48,slope)*.72);albedo=mix(albedo,stone,smoothstep(.38,.72,slope)*.82);albedo=mix(albedo,vec3(.43,.43,.40),high*.48);albedo*=.91+.10*grain+.025*broad;}\n"+
             "float rough=clamp(uRoughness+.08*(grain-.5),.08,.98);\n"+
             "vec3 V=normalize(uCamera-vWorld);vec3 F0=mix(vec3(.04),albedo,uMetallic);vec3 Lo=vec3(0.0);\n"+
             "vec3 lightDir=normalize(vec3(-.45+sin(uTime*.035)*.10,.82,.36+cos(uTime*.035)*.10));vec3 H=normalize(V+lightDir);float nl=max(dot(N,lightDir),0.0);float nv=max(dot(N,V),.001);\n"+
             "float D=distributionGGX(N,H,rough);float G=geometrySchlick(nv,rough)*geometrySchlick(nl,rough);vec3 F=fresnelSchlick(max(dot(H,V),0.0),F0);\n"+
             "vec3 spec=(D*G*F)/max(4.0*nv*nl,.001);vec3 kd=(vec3(1.0)-F)*(1.0-uMetallic);\n"+
-            "Lo+=(kd*albedo/PI+spec)*vec3(3.4,3.25,2.95)*nl;vec3 fillDir=normalize(vec3(.55,.35,-.6));float fill=max(dot(N,fillDir),0.0);\n"+
+            "Lo+=(kd*albedo/PI+spec)*vec3(3.0,2.95,2.75)*nl;vec3 fillDir=normalize(vec3(.55,.35,-.6));float fill=max(dot(N,fillDir),0.0);\n"+
             "float horizonOcclusion=1.0-smoothstep(.12,.82,N.y);float groundOcclusion=1.0-smoothstep(-1.5,5.5,vWorld.y);float creviceShade=1.0-.20*horizonOcclusion-.10*groundOcclusion;\n"+
-            "Lo+=albedo*mix(vec3(.13,.17,.20),vec3(.30,.36,.40),clamp(N.y*.5+.5,0.0,1.0))*fill*(1.0-uMetallic*.55);vec3 color=(albedo*mix(vec3(.13,.16,.19),vec3(.25,.31,.35),clamp(N.y*.5+.5,0.0,1.0))+Lo)*creviceShade;\n"+
-            "color=color/(color+vec3(1.0));color=pow(color,vec3(1.0/2.2));float fog=smoothstep(95.0,285.0,length(uCamera-vWorld));vec3 sky=mix(vec3(.47,.61,.70),vec3(.68,.72,.73),clamp(vWorld.y*.012+.35,0.0,1.0));color=mix(color,sky,fog*.78);fragColor=vec4(color,uColor.a);}";
+            "Lo+=albedo*mix(vec3(.23,.27,.29),vec3(.39,.45,.47),clamp(N.y*.5+.5,0.0,1.0))*fill*(1.0-uMetallic*.55);vec3 color=(albedo*mix(vec3(.21,.25,.27),vec3(.34,.40,.42),clamp(N.y*.5+.5,0.0,1.0))+Lo)*creviceShade;\n"+
+            "color=color/(color+vec3(1.0));color=pow(color,vec3(1.0/2.2));float fog=smoothstep(145.0,360.0,length(uCamera-vWorld));vec3 sky=mix(vec3(.55,.70,.80),vec3(.76,.79,.78),clamp(vWorld.y*.012+.35,0.0,1.0));color=mix(color,sky,fog*.58);fragColor=vec4(color,uColor.a);}";
         int v=shader(GLES30.GL_VERTEX_SHADER,vs), f=shader(GLES30.GL_FRAGMENT_SHADER,fs); program=GLES30.glCreateProgram(); GLES30.glAttachShader(program,v); GLES30.glAttachShader(program,f); GLES30.glLinkProgram(program);
         int[] linked={0};GLES30.glGetProgramiv(program,GLES30.GL_LINK_STATUS,linked,0);if(linked[0]==0)throw new RuntimeException("Falha no shader PBR: "+GLES30.glGetProgramInfoLog(program));
         mvpLoc=GLES30.glGetUniformLocation(program,"uMVP"); colorLoc=GLES30.glGetUniformLocation(program,"uColor");

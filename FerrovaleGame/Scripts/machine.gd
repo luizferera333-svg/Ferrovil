@@ -79,7 +79,7 @@ func build(color: Color) -> void:
 	status_label.font_size = 20
 	status_label.modulate = Color(0.75, 0.9, 0.98)
 	status_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	status_label.text = "SEM ENERGIA" if has_inputs else "AGUARDANDO INSUMOS"
+	status_label.text = "AGUARDANDO INSUMOS"
 	add_child(status_label)
 
 func thirty_six() -> int:
@@ -145,9 +145,9 @@ func process_machine(delta: float, game) -> void:
 	if progress == 0.0:
 		for resource in input_resources:
 			var required := int(input_resources[resource])
-			var from_buffer := min(required, int(input_buffer.get(resource, 0)))
+			var from_buffer: int = mini(required, int(input_buffer.get(resource, 0)))
 			input_buffer[resource] = int(input_buffer.get(resource, 0)) - from_buffer
-			var from_inventory := required - from_buffer
+			var from_inventory: int = required - from_buffer
 			game.inventory[resource] = int(game.inventory.get(resource, 0)) - from_inventory
 	progress += delta
 	status_label.text = "PRODUZINDO %d%% | SAÍDA %d" % [int(progress / cycle_seconds * 100.0), output_buffer]

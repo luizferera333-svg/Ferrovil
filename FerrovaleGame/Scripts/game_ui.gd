@@ -3,6 +3,7 @@ extends CanvasLayer
 var game
 var player
 var info: Label
+var power_info: Label
 var message: Label
 var joystick_base: Panel
 var joystick_knob: Panel
@@ -24,9 +25,14 @@ func setup(game_ref, player_ref) -> void:
 	info.add_theme_font_size_override("font_size", 20)
 	info.add_theme_color_override("font_color", Color.WHITE)
 	root.add_child(info)
+	power_info = Label.new()
+	power_info.position = Vector2(22, 82)
+	power_info.add_theme_font_size_override("font_size", 18)
+	power_info.add_theme_color_override("font_color", Color(0.55, 0.9, 1.0))
+	root.add_child(power_info)
 	message = Label.new()
 	message.text = "FERROVALE | Explore e colete recursos"
-	message.position = Vector2(22, 58)
+	message.position = Vector2(22, 112)
 	message.add_theme_font_size_override("font_size", 16)
 	message.add_theme_color_override("font_color", Color(0.8, 0.87, 0.9))
 	root.add_child(message)
@@ -86,6 +92,7 @@ func _process(_delta: float) -> void:
 		info.text = "FERRO %d | COBRE %d | PEDRA %d\nLINGOTE %d | PLACA %d | HASTE %d" % [
 			game.inventory["Ferro"], game.inventory["Cobre"], game.inventory["Pedra"],
 			game.inventory["Lingote"], game.inventory["Placa"], game.inventory["Haste"]]
+		power_info.text = "ENERGIA %.0f / %.0f MW   |   MINERADORAS %d" % [game.power_used, game.power_capacity, game.extractors.size()]
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:

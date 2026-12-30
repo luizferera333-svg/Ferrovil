@@ -49,6 +49,7 @@ jobs:
           presets_to_export: Android
           export_debug: true
           archive_output: false
+          verbose: true
 
       - name: Upload APK
         uses: actions/upload-artifact@v4

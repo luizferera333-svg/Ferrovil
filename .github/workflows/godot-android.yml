@@ -7,6 +7,7 @@ on:
       - godot-rebuild
     paths:
       - "FerrovaleGame/**"
+      - "FerrovaleGame/export_presets.cfg"
       - ".github/workflows/godot-android.yml"
 
 permissions:

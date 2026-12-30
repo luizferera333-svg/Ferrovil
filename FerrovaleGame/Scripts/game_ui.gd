@@ -264,8 +264,8 @@ func _cancel_build() -> void:
 func _place_selected_machine() -> void:
 	if selected_machine.is_empty():
 		return
-	var forward := -player.global_transform.basis.z
-	var target := player.global_position + forward * 8.0
+	var forward: Vector3 = -player.global_transform.basis.z
+	var target: Vector3 = player.global_position + forward * 8.0
 	target.y = 0.0
 	target.x = snappedf(target.x, 1.0)
 	target.z = snappedf(target.z, 1.0)

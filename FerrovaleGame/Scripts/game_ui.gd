@@ -80,7 +80,7 @@ func setup(game_ref, player_ref) -> void:
 	build.pressed.connect(_build_machine)
 	build_panel = Panel.new()
 	build_panel.position = Vector2(390, 180)
-	build_panel.size = Vector2(500, 360)
+	build_panel.size = Vector2(500, 440)
 	build_panel.visible = false
 	build_panel.mouse_filter = Control.MOUSE_FILTER_STOP
 	var panel_style := StyleBoxFlat.new()
@@ -109,16 +109,16 @@ func setup(game_ref, player_ref) -> void:
 	press_button.pressed.connect(func(): _select_machine("Prensa"))
 	var gear_button := _make_button(build_panel, "ENGRENAGENS | 12 Ferro + 6 Cobre", Vector2(250, 325), Vector2(230, 42))
 	gear_button.pressed.connect(func(): _select_machine("Fábrica de engrenagens"))
-	placement_button = _make_button(build_panel, "MARCAR PONTO", Vector2(20, 300), Vector2(285, 45))
+	placement_button = _make_button(build_panel, "MARCAR PONTO", Vector2(20, 385), Vector2(285, 45))
 	placement_button.disabled = true
 	placement_button.pressed.connect(_place_selected_machine)
-	var rotate_button := _make_button(build_panel, "GIRAR 90°", Vector2(20, 300), Vector2(140, 45))
+	var rotate_button := _make_button(build_panel, "GIRAR 90°", Vector2(20, 385), Vector2(140, 45))
 	rotate_button.pressed.connect(_rotate_build)
-	placement_button.position = Vector2(170, 300)
+	placement_button.position = Vector2(170, 385)
 	placement_button.size = Vector2(180, 45)
-	var cancel_place_button := _make_button(build_panel, "CANCELAR", Vector2(360, 300), Vector2(120, 45))
+	var cancel_place_button := _make_button(build_panel, "CANCELAR", Vector2(360, 385), Vector2(120, 45))
 	cancel_place_button.pressed.connect(_cancel_build)
-	var close_button := _make_button(build_panel, "FECHAR", Vector2(320, 300), Vector2(160, 45))
+	var close_button := _make_button(build_panel, "FECHAR", Vector2(320, 385), Vector2(160, 45))
 	close_button.pressed.connect(func(): build_panel.visible = false)
 	var collect_button := _make_button(root, "RECOLHER", Vector2(650, 18), Vector2(145, 52))
 	collect_button.pressed.connect(_collect_outputs)
@@ -194,9 +194,9 @@ func _process(_delta: float) -> void:
 			game.set_build_preview(target, build_rotation, true)
 		else:
 			game.set_build_preview(Vector3.ZERO, 0.0, false)
-		info.text = "FERRO %d | COBRE %d | PEDRA %d | BIOMASSA %d\nLINGOTE %d | PLACA %d | HASTE %d" % [
+		info.text = "FERRO %d | COBRE %d | PEDRA %d | BIOMASSA %d\nLINGOTE %d | PLACA %d | HASTE %d | FIO %d | REFORÇADA %d | ENGRENAGEM %d" % [
 			game.inventory["Ferro"], game.inventory["Cobre"], game.inventory["Pedra"], game.inventory["Biomassa"],
-			game.inventory["Lingote"], game.inventory["Placa"], game.inventory["Haste"]]
+			game.inventory["Lingote"], game.inventory["Placa"], game.inventory["Haste"], game.inventory["Fio"], game.inventory["Placa reforçada"], game.inventory["Engrenagem"]]
 		power_info.text = "ENERGIA %.0f / %.0f MW   |   BIOMASSA %d" % [game.power_used, game.power_capacity, game.inventory["Biomassa"]]
 
 func _input(event: InputEvent) -> void:

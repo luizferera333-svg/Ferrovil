@@ -27,7 +27,9 @@ final class GameRenderer implements GLSurfaceView.Renderer {
             "precision highp float; in vec3 vWorld; out vec4 fragColor;\n"+
             "uniform vec4 uColor; uniform float uMetallic; uniform float uRoughness; uniform vec3 uCamera; uniform float uTime;\n"+
             "const float PI=3.14159265359;\n"+
-            "float hash31(vec3 p){p=fract(p*.1031);p+=dot(p,p.yzx+33.33);return fract((p.x+p.y)*p.z);}\n"+
+            "float hash31(vec3 p){p=fract(p*.1031);p+=dot(p,p.yzx+33.33);return fract((p.x+p.y)*p.z); }\n"+
+            "float valueNoise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);float a=hash31(vec3(i,0.0)),b=hash31(vec3(i+vec2(1.0,0.0),0.0)),c=hash31(vec3(i+vec2(0.0,1.0),0.0)),d=hash31(vec3(i+vec2(1.0),0.0));return mix(mix(a,b,f.x),mix(c,d,f.x),f.y);}\n"+
+            "float terrainFbm(vec2 p){float v=0.0;float amp=.55;for(int i=0;i<4;i++){v+=valueNoise(p)*amp;p=p*2.03+vec2(13.7,7.1);amp*=.5;}return v;}\n"+
             "float distributionGGX(vec3 N,vec3 H,float r){float a=r*r;float a2=a*a;float nh=max(dot(N,H),0.0);float d=nh*nh*(a2-1.0)+1.0;return a2/max(PI*d*d,.0001);}\n"+
             "float geometrySchlick(float nv,float r){float k=(r+1.0);k=k*k/8.0;return nv/(nv*(1.0-k)+k);}\n"+
             "vec3 fresnelSchlick(float hv,vec3 F0){return F0+(1.0-F0)*pow(1.0-hv,5.0);}\n"+
@@ -35,7 +37,7 @@ final class GameRenderer implements GLSurfaceView.Renderer {
             "float grain=hash31(floor(vWorld*vec3(31.0,47.0,31.0)));float broad=sin(vWorld.x*2.1+sin(vWorld.z*1.7))*sin(vWorld.y*3.0+vWorld.z);\n"+
             "vec3 albedo=uColor.rgb*(.91+.10*grain+.025*broad);\n"+
             "if(distance(uColor.rgb,vec3(.10,.38,.48))<.08){float wave1=sin(vWorld.x*.72+uTime*1.8+sin(vWorld.z*.24));float wave2=sin(vWorld.z*1.13-uTime*1.25+vWorld.x*.18);float ripple=wave1*wave2;albedo*=.91+.10*ripple;albedo+=vec3(.025,.055,.065)*max(ripple,0.0);}\n"+
-            "if(distance(uColor.rgb,vec3(.24,.32,.23))<.055){float slope=1.0-max(N.y,0.0);float high=smoothstep(5.0,17.0,vWorld.y);float radial=length(vWorld.xz);float dry=smoothstep(42.0,115.0,abs(vWorld.x)+abs(vWorld.z)*.32);float forest=1.0-smoothstep(18.0,72.0,abs(vWorld.x-(-92.0))+abs(vWorld.z+12.0)*.72);float plateau=smoothstep(48.0,105.0,vWorld.x+vWorld.z*.30);vec3 grass=mix(vec3(.27,.42,.19),vec3(.40,.46,.24),dry);grass=mix(grass,vec3(.17,.34,.17),forest*.78);grass=mix(grass,vec3(.49,.37,.20),plateau*.72);vec3 soil=mix(vec3(.38,.29,.19),vec3(.48,.33,.18),plateau);vec3 stone=mix(vec3(.42,.44,.40),vec3(.51,.44,.33),plateau);albedo=mix(grass,soil,smoothstep(.12,.48,slope)*.72);albedo=mix(albedo,stone,smoothstep(.38,.72,slope)*.82);albedo=mix(albedo,vec3(.43,.43,.40),high*.30);float terrainLuma=dot(albedo,vec3(.299,.587,.114));albedo=mix(vec3(terrainLuma),albedo,1.48);albedo*=1.16;albedo*=.91+.10*grain+.025*broad;}\n"+
+            "if(distance(uColor.rgb,vec3(.24,.32,.23))<.055){float slope=1.0-max(N.y,0.0);float high=smoothstep(5.0,17.0,vWorld.y);float radial=length(vWorld.xz);float dry=smoothstep(42.0,115.0,abs(vWorld.x)+abs(vWorld.z)*.32);float forest=1.0-smoothstep(18.0,72.0,abs(vWorld.x-(-92.0))+abs(vWorld.z+12.0)*.72);float plateau=smoothstep(48.0,105.0,vWorld.x+vWorld.z*.30);vec3 grass=mix(vec3(.27,.42,.19),vec3(.40,.46,.24),dry);grass=mix(grass,vec3(.17,.34,.17),forest*.78);grass=mix(grass,vec3(.49,.37,.20),plateau*.72);vec3 soil=mix(vec3(.38,.29,.19),vec3(.48,.33,.18),plateau);vec3 stone=mix(vec3(.42,.44,.40),vec3(.51,.44,.33),plateau);albedo=mix(grass,soil,smoothstep(.12,.48,slope)*.72);albedo=mix(albedo,stone,smoothstep(.38,.72,slope)*.82);albedo=mix(albedo,vec3(.43,.43,.40),high*.30);float macroTex=terrainFbm(vWorld.xz*.115);float microTex=terrainFbm(vWorld.xz*1.35);float pebble=smoothstep(.69,.86,valueNoise(vWorld.xz*2.8));float textureMix=(macroTex-.5)*.24+(microTex-.5)*.18;albedo*=1.0+textureMix;albedo=mix(albedo,albedo*vec3(.72,.67,.56),pebble*smoothstep(.12,.52,slope)*.30);float streak=sin(vWorld.x*3.7+terrainFbm(vWorld.xz*.24)*5.0)*sin(vWorld.z*4.1);albedo*=.97+.035*streak;float terrainLuma=dot(albedo,vec3(.299,.587,.114));albedo=mix(vec3(terrainLuma),albedo,1.48);albedo*=1.16;albedo*=.91+.10*grain+.025*broad;}\n"+
             "float rough=clamp(uRoughness+.08*(grain-.5),.08,.98);\n"+
             "vec3 V=normalize(uCamera-vWorld);vec3 F0=mix(vec3(.04),albedo,uMetallic);vec3 Lo=vec3(0.0);\n"+
             "vec3 lightDir=normalize(vec3(-.45+sin(uTime*.035)*.10,.82,.36+cos(uTime*.035)*.10));vec3 H=normalize(V+lightDir);float nl=max(dot(N,lightDir),0.0);float nv=max(dot(N,V),.001);\n"+
@@ -55,7 +57,25 @@ final class GameRenderer implements GLSurfaceView.Renderer {
     private int shader(int type,String src){int s=GLES30.glCreateShader(type);GLES30.glShaderSource(s,src);GLES30.glCompileShader(s);return s;}
     private float[] buildTerrain(){int n=384;float[] a=new float[n*n*6*3];int k=0;for(int z=0;z<n-1;z++)for(int x=0;x<n-1;x++){float x0=x-n/2f,x1=x0+1,z0=z-n/2f,z1=z0+1;float h00=height(x0,z0),h10=height(x1,z0),h01=height(x0,z1),h11=height(x1,z1);float[][] q={{x0,h00,z0},{x1,h10,z0},{x0,h01,z1},{x1,h10,z0},{x1,h11,z1},{x0,h01,z1}};for(float[] p:q)for(float t:p)a[k++]=t;}return a;}
     private float riverX(float z){return 38+(float)Math.sin(z*.035f)*13+(float)Math.sin(z*.11f)*3;}
-    private float height(float x,float z){double broad=5.2*Math.sin(x*.026)*Math.cos(z*.031)+3.1*Math.sin((x+z)*.041);double detail=1.15*Math.sin(x*.12+Math.sin(z*.08))*Math.cos(z*.105);double ridge=Math.pow(Math.max(0,Math.sin(x*.018+z*.014)),2.0)*7.5;double d=Math.sqrt(x*x+(z+12)*(z+12));double flatten=Math.max(0,Math.min(1,(d-17)/25));double riverDist=x-riverX(z);double riverCut=2.8*Math.exp(-(riverDist*riverDist)/19.0);float terrain=(float)((broad+detail+ridge)*flatten-riverCut+.12*Math.sin(x*.18)*Math.cos(z*.15));float width=1.0f-smooth(Math.abs(x+58f),2.2f,3.5f);float length=smooth(z,-78f,-72f)*(1.0f-smooth(z,-40f,-34f));return terrain-7.0f*width*length;}
+    private float height(float x,float z){
+        double broad=5.8*Math.sin(x*.021+Math.sin(z*.018))*Math.cos(z*.024)
+                +3.6*Math.sin((x+z)*.034)+2.0*Math.cos((x-z)*.047);
+        double rolling=1.65*Math.sin(x*.073+Math.sin(z*.052)*1.8)*Math.cos(z*.068)
+                +.72*Math.sin(x*.19+z*.13)*Math.cos(z*.17-x*.08);
+        double ridgeWave=Math.sin(x*.014+z*.019+Math.sin(z*.011)*1.4);
+        double ridge=Math.pow(Math.max(0.0,1.0-Math.abs(ridgeWave)),2.0)*8.5;
+        double plateauMask=smooth((float)(x*.55-z*.18),-28f,48f);
+        double plateau=plateauMask*(2.0+1.7*Math.sin(x*.025)*Math.cos(z*.022));
+        double d=Math.sqrt(x*x+(z+12)*(z+12));
+        double flatten=smooth((float)d,17f,44f);
+        double riverDist=x-riverX(z);
+        double riverCut=3.8*Math.exp(-(riverDist*riverDist)/23.0);
+        double bankShoulder=1.15*Math.exp(-Math.pow(Math.abs(riverDist)-7.0,2.0)/18.0);
+        float terrain=(float)((broad+rolling+ridge+plateau)*flatten-riverCut-bankShoulder);
+        float caveWidth=1.0f-smooth(Math.abs(x+58f),2.2f,3.5f);
+        float caveLength=smooth(z,-78f,-72f)*(1.0f-smooth(z,-40f,-34f));
+        return terrain-7.0f*caveWidth*caveLength;
+    }
     private float smooth(float value,float edge0,float edge1){float t=Math.max(0f,Math.min(1f,(value-edge0)/(edge1-edge0)));return t*t*(3f-2f*t);}
     @Override public void onSurfaceChanged(GL10 gl,int w,int h){GLES30.glViewport(0,0,w,h);Matrix.perspectiveM(projection,0,68f,(float)w/h,.08f,420f);}
     @Override public void onDrawFrame(GL10 gl){

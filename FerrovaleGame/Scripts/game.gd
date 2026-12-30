@@ -29,6 +29,9 @@ var machine_power_multiplier := 1.0
 var extraction_interval_multiplier := 1.0
 var extraction_power_multiplier := 1.0
 var conveyor_interval_multiplier := 1.0
+var tree_trunk_transforms: Array[Transform3D] = []
+var tree_canopy_transforms: Array[Transform3D] = []
+var rock_transforms: Array[Transform3D] = []
 
 func _ready() -> void:
 	_create_build_preview()
@@ -132,6 +135,9 @@ func _build_world() -> void:
 	add_child(sun)
 
 	# Mundo ampliado: 420 x 420 metros, com um planalto inicial para a fábrica.
+	tree_trunk_transforms.clear()
+	tree_canopy_transforms.clear()
+	rock_transforms.clear()
 	_build_terrain()
 	for i in range(260):
 		var p := Vector3(randf_range(-195.0, 195.0), 0.0, randf_range(-195.0, 195.0))
@@ -143,6 +149,7 @@ func _build_world() -> void:
 		if Vector2(p.x, p.z).length() > 30.0:
 			p.y = _terrain_height(p.x, p.z)
 			_rock(p, randf_range(1.0, 3.2))
+	_finalize_environment_instances()
 	_add_ore_node("Ferro", Vector3(-12, 0, -5), Color(0.55, 0.25, 0.12))
 	_add_ore_node("Ferro", Vector3(-16, 0, -8), Color(0.55, 0.25, 0.12))
 	_add_ore_node("Cobre", Vector3(13, 0, 8), Color(0.78, 0.38, 0.16))
@@ -188,8 +195,11 @@ func _build_terrain() -> void:
 	var visual := MeshInstance3D.new()
 	visual.mesh = terrain_mesh
 	var ground_material := StandardMaterial3D.new()
-	ground_material.albedo_color = Color(0.19, 0.27, 0.16)
-	ground_material.roughness = 0.96
+	ground_material.albedo_color = Color(0.72, 0.78, 0.68)
+	ground_material.albedo_texture = _make_noise_texture(Color(0.10, 0.16, 0.075), Color(0.38, 0.43, 0.27), 0.055, 5.0)
+	ground_material.normal_enabled = true
+	ground_material.normal_texture = _make_normal_texture(0.11, 7.0)
+	ground_material.roughness = 0.92
 	ground_material.cull_mode = BaseMaterial3D.CULL_DISABLED
 	visual.material_override = ground_material
 	terrain.add_child(visual)
@@ -318,65 +328,107 @@ func _box(label: String, pos: Vector3, size: Vector3, color: Color) -> MeshInsta
 	return mesh
 
 func _tree(pos: Vector3) -> void:
-	var tree := Node3D.new()
-	tree.name = "Árvore natural"
-	tree.position = pos
-	add_child(tree)
-	var trunk := MeshInstance3D.new()
+	var height := randf_range(4.0, 6.5)
+	var trunk_basis := Basis().scaled(Vector3(1.0, height, 1.0))
+	tree_trunk_transforms.append(Transform3D(trunk_basis, pos + Vector3(0.0, height * 0.5, 0.0)))
+	for crown_index in range(7):
+		var radius := randf_range(1.0, 1.65)
+		var local_pos := Vector3(randf_range(-1.25, 1.25), height * 0.68 + randf_range(-0.8, 1.25), randf_range(-1.15, 1.15))
+		var scale := Vector3(radius * randf_range(0.85, 1.2), radius * randf_range(1.1, 1.55), radius * randf_range(0.85, 1.2))
+		var basis := Basis().rotated(Vector3.UP, randf_range(0.0, TAU)).scaled(scale)
+		tree_canopy_transforms.append(Transform3D(basis, pos + local_pos))
+
+func _rock(pos: Vector3, radius: float) -> void:
+	var scale := Vector3(randf_range(0.8, 1.45), randf_range(0.65, 1.0), randf_range(0.8, 1.35)) * radius
+	var basis := Basis().rotated(Vector3.UP, randf_range(0.0, TAU)).scaled(scale)
+	rock_transforms.append(Transform3D(basis, pos + Vector3(0.0, radius * 0.30, 0.0)))
+
+func _finalize_environment_instances() -> void:
 	var trunk_mesh := CylinderMesh.new()
 	trunk_mesh.top_radius = 0.20
 	trunk_mesh.bottom_radius = 0.42
-	trunk_mesh.height = randf_range(4.0, 6.5)
-	trunk.mesh = trunk_mesh
-	trunk.position.y = trunk_mesh.height * 0.5
-	trunk.rotation.z = randf_range(-0.07, 0.07)
+	trunk_mesh.height = 1.0
 	var bark := StandardMaterial3D.new()
 	bark.albedo_color = Color(0.19, 0.105, 0.055)
-	bark.roughness = 0.98
-	trunk.material_override = bark
-	tree.add_child(trunk)
-	for branch_index in range(4):
-		var branch := MeshInstance3D.new()
-		var branch_mesh := CylinderMesh.new()
-		branch_mesh.top_radius = 0.045
-		branch_mesh.bottom_radius = 0.13
-		branch_mesh.height = randf_range(1.0, 1.8)
-		branch.mesh = branch_mesh
-		branch.position = Vector3(randf_range(-0.55, 0.55), trunk_mesh.height * randf_range(0.48, 0.82), randf_range(-0.45, 0.45))
-		branch.rotation_degrees = Vector3(randf_range(-35, 35), randf_range(0, 360), randf_range(-48, 48))
-		branch.material_override = bark
-		tree.add_child(branch)
-	for crown_index in range(7):
-		var crown := MeshInstance3D.new()
-		var foliage := SphereMesh.new()
-		foliage.radial_segments = 10
-		foliage.rings = 6
-		foliage.radius = randf_range(1.0, 1.65)
-		foliage.height = foliage.radius * randf_range(1.25, 1.8)
-		crown.mesh = foliage
-		crown.position = Vector3(randf_range(-1.25, 1.25), trunk_mesh.height * 0.68 + randf_range(-0.8, 1.25), randf_range(-1.15, 1.15))
-		crown.scale = Vector3(randf_range(0.85, 1.2), 1.0, randf_range(0.85, 1.2))
-		var leaves := StandardMaterial3D.new()
-		leaves.albedo_color = Color(randf_range(0.055, 0.12), randf_range(0.20, 0.34), randf_range(0.07, 0.14))
-		leaves.roughness = 0.92
-		crown.material_override = leaves
-		tree.add_child(crown)
-func _rock(pos: Vector3, radius: float) -> void:
-	var rock := MeshInstance3D.new()
-	var mesh := SphereMesh.new()
-	mesh.radial_segments = 9
-	mesh.rings = 5
-	mesh.radius = radius
-	mesh.height = radius * randf_range(1.0, 1.55)
-	rock.mesh = mesh
-	rock.position = pos + Vector3(0, radius * 0.30, 0)
-	rock.scale = Vector3(randf_range(0.8, 1.45), randf_range(0.65, 1.0), randf_range(0.8, 1.35))
-	rock.rotation = Vector3(randf_range(-0.2, 0.2), randf_range(0.0, TAU), randf_range(-0.2, 0.2))
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(randf_range(0.19, 0.32), randf_range(0.21, 0.34), randf_range(0.20, 0.31))
-	mat.roughness = 0.94
-	rock.material_override = mat
-	add_child(rock)
+	bark.albedo_texture = _make_noise_texture(Color(0.12, 0.055, 0.025), Color(0.38, 0.22, 0.10), 0.09, 13.0)
+	bark.normal_enabled = true
+	bark.normal_texture = _make_normal_texture(0.16, 18.0)
+	bark.roughness = 0.94
+	_add_multimesh_batch("Árvores | troncos", trunk_mesh, bark, tree_trunk_transforms)
+
+	var foliage_mesh := SphereMesh.new()
+	foliage_mesh.radial_segments = 10
+	foliage_mesh.rings = 6
+	foliage_mesh.radius = 1.0
+	foliage_mesh.height = 1.8
+	var leaves := StandardMaterial3D.new()
+	leaves.albedo_color = Color(0.10, 0.28, 0.11)
+	leaves.albedo_texture = _make_noise_texture(Color(0.035, 0.12, 0.045), Color(0.24, 0.39, 0.13), 0.12, 9.0)
+	leaves.normal_enabled = true
+	leaves.normal_texture = _make_normal_texture(0.10, 12.0)
+	leaves.roughness = 0.88
+	_add_multimesh_batch("Árvores | copas", foliage_mesh, leaves, tree_canopy_transforms)
+
+	var rock_mesh := SphereMesh.new()
+	rock_mesh.radial_segments = 9
+	rock_mesh.rings = 5
+	rock_mesh.radius = 1.0
+	rock_mesh.height = 1.25
+	var stone := StandardMaterial3D.new()
+	stone.albedo_color = Color(0.28, 0.30, 0.29)
+	stone.albedo_texture = _make_noise_texture(Color(0.12, 0.13, 0.12), Color(0.48, 0.48, 0.44), 0.08, 21.0)
+	stone.normal_enabled = true
+	stone.normal_texture = _make_normal_texture(0.20, 24.0)
+	stone.roughness = 0.91
+	_add_multimesh_batch("Rochas naturais", rock_mesh, stone, rock_transforms)
+
+func _add_multimesh_batch(batch_name: String, mesh: Mesh, material: StandardMaterial3D, transforms: Array[Transform3D]) -> void:
+	if transforms.is_empty():
+		return
+	var multimesh := MultiMesh.new()
+	multimesh.transform_format = MultiMesh.TRANSFORM_3D
+	multimesh.mesh = mesh
+	multimesh.instance_count = transforms.size()
+	for i in range(transforms.size()):
+		multimesh.set_instance_transform(i, transforms[i])
+	var instance := MultiMeshInstance3D.new()
+	instance.name = batch_name
+	instance.multimesh = multimesh
+	instance.material_override = material
+	add_child(instance)
+
+func _make_noise_texture(dark_color: Color, light_color: Color, frequency: float, contrast: float) -> NoiseTexture2D:
+	var noise := FastNoiseLite.new()
+	noise.noise_type = FastNoiseLite.TYPE_SIMPLEX
+	noise.frequency = frequency
+	noise.fractal_octaves = 4
+	noise.fractal_gain = 0.55
+	var ramp := Gradient.new()
+	ramp.set_color(0, dark_color)
+	ramp.set_color(1, light_color)
+	var texture := NoiseTexture2D.new()
+	texture.width = 512
+	texture.height = 512
+	texture.seamless = true
+	texture.noise = noise
+	texture.color_ramp = ramp
+	texture.bump_strength = contrast
+	return texture
+
+func _make_normal_texture(strength: float, frequency: float) -> NoiseTexture2D:
+	var noise := FastNoiseLite.new()
+	noise.noise_type = FastNoiseLite.TYPE_SIMPLEX
+	noise.frequency = frequency
+	noise.fractal_octaves = 4
+	var texture := NoiseTexture2D.new()
+	texture.width = 512
+	texture.height = 512
+	texture.seamless = true
+	texture.as_normal_map = true
+	texture.bump_strength = strength
+	texture.noise = noise
+	return texture
+
 func _add_ore_node(resource: String, pos: Vector3, color: Color) -> void:
 	var node := StaticBody3D.new()
 	node.name = "Jazida_" + resource

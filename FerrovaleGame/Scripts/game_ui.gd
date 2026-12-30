@@ -140,10 +140,10 @@ func _process(_delta: float) -> void:
 			game.set_build_preview(target, build_rotation, true)
 		else:
 			game.set_build_preview(Vector3.ZERO, 0.0, false)
-		info.text = "FERRO %d | COBRE %d | PEDRA %d\nLINGOTE %d | PLACA %d | HASTE %d" % [
-			game.inventory["Ferro"], game.inventory["Cobre"], game.inventory["Pedra"],
+		info.text = "FERRO %d | COBRE %d | PEDRA %d | BIOMASSA %d\nLINGOTE %d | PLACA %d | HASTE %d" % [
+			game.inventory["Ferro"], game.inventory["Cobre"], game.inventory["Pedra"], game.inventory["Biomassa"],
 			game.inventory["Lingote"], game.inventory["Placa"], game.inventory["Haste"]]
-		power_info.text = "ENERGIA %.0f / %.0f MW   |   MINERADORAS %d" % [game.power_used, game.power_capacity, game.extractors.size()]
+		power_info.text = "ENERGIA %.0f / %.0f MW   |   BIOMASSA %d" % [game.power_used, game.power_capacity, game.inventory["Biomassa"]]
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:

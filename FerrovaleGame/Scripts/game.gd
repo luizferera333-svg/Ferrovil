@@ -18,6 +18,7 @@ var ore_nodes: Array[StaticBody3D] = []
 var startup_label: Label
 var build_preview: Node3D
 var conveyors: Array[Node3D] = []
+var free_conveyors: Array[Node3D] = []
 
 func _ready() -> void:
 	_create_build_preview()
@@ -411,6 +412,7 @@ func place_free_conveyor(start: Vector3, finish: Vector3) -> String:
 		belt.queue_free()
 		conveyors.erase(belt)
 		return "Não foi possível identificar o material da origem."
+	free_conveyors.append(belt)
 	return "Esteira conectada: %s → %s." % [source.name, destination.name]
 
 func _nearest_transfer_node(point: Vector3, max_distance: float) -> Node3D:
@@ -445,6 +447,21 @@ func save_game() -> bool:
 			"remaining": int(extractor.deposit.get_meta("remaining", 0)) if is_instance_valid(extractor.deposit) else 0
 		})
 	save.set_value("factory", "extractors", extractor_states)
+	var conveyor_states: Array[Dictionary] = []
+	for belt in free_conveyors:
+		if not is_instance_valid(belt) or not is_instance_valid(belt.source_machine) or not is_instance_valid(belt.destination_machine):
+			continue
+		conveyor_states.append({
+				"start": belt.source_machine.global_position,
+				"finish": belt.destination_machine.global_position,
+				"position": belt.global_position,
+				"length": belt.belt_length,
+				"rotation_y": belt.rotation.y,
+				"resource_name": belt.resource_name,
+				"transfer_clock": belt.transfer_clock,
+				"transferred_items": belt.transferred_items
+			})
+	save.set_value("factory", "free_conveyors", conveyor_states)
 	return save.save("user://ferrovale_save.cfg") == OK
 
 func load_game() -> bool:
@@ -475,4 +492,25 @@ func load_game() -> bool:
 				extractors[i].extraction_clock = float(state.get("extraction_clock", 0.0))
 				if is_instance_valid(extractors[i].deposit):
 					extractors[i].deposit.set_meta("remaining", int(state.get("remaining", 30)))
+	var conveyor_states: Variant = save.get_value("factory", "free_conveyors", [])
+	if conveyor_states is Array:
+		for state in conveyor_states:
+			if not state is Dictionary:
+				continue
+			var source_position: Variant = state.get("start", Vector3.ZERO)
+			var destination_position: Variant = state.get("finish", Vector3.ZERO)
+			if not source_position is Vector3 or not destination_position is Vector3:
+				continue
+			var source := _nearest_transfer_node(source_position, 6.0)
+			var destination := _nearest_transfer_node(destination_position, 6.0)
+			if source == null or destination == null or source == destination:
+				continue
+			var belt_position: Variant = state.get("position", (source_position + destination_position) * 0.5)
+			var belt := _conveyor(belt_position, float(state.get("length", 2.0)), float(state.get("rotation_y", 0.0)))
+			belt.source_machine = source
+			belt.destination_machine = destination
+			belt.resource_name = str(state.get("resource_name", "Lingote"))
+			belt.transfer_clock = float(state.get("transfer_clock", 0.0))
+			belt.transferred_items = int(state.get("transferred_items", 0))
+			free_conveyors.append(belt)
 	return true

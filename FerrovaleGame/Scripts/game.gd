@@ -17,6 +17,7 @@ var power_used := 0.0
 var ore_nodes: Array[StaticBody3D] = []
 var startup_label: Label
 var build_preview: Node3D
+var conveyors: Array[Node3D] = []
 
 func _ready() -> void:
 	_create_build_preview()
@@ -368,14 +369,61 @@ func place_machine(machine_type: String, world_position: Vector3, rotation_y: fl
 	machines[machines.size() - 1].rotation.y = rotation_y
 	return label + " construída com sucesso."
 
-func _conveyor(pos: Vector3, length: float) -> Node3D:
+func _conveyor(pos: Vector3, length: float, angle: float = 0.0) -> Node3D:
 	var belt := Node3D.new()
 	belt.name = "Esteira transportadora"
 	belt.set_script(CONVEYOR_SCRIPT)
 	belt.position = pos
 	belt.belt_length = length
+	belt.rotation.y = angle
 	add_child(belt)
+	conveyors.append(belt)
 	return belt
+
+func place_free_conveyor(start: Vector3, finish: Vector3) -> String:
+	var delta := finish - start
+	delta.y = 0.0
+	var length := delta.length()
+	if length < 2.0:
+		return "Esteira muito curta. Marque pontos com pelo menos 2 metros de distância."
+	if length > 24.0:
+		return "Esteira muito longa. O limite por segmento é 24 metros."
+	for belt in conveyors:
+		if belt.global_position.distance_to((start + finish) * 0.5) < 1.5:
+			return "Esteira sobreposta. Escolha outro trajeto."
+	var angle := atan2(-delta.z, delta.x)
+	var midpoint := (start + finish) * 0.5
+	midpoint.y = 0.65
+	var belt := _conveyor(midpoint, length, angle)
+	var source: Node3D = _nearest_transfer_node(start, 4.5)
+	var destination: Node3D = _nearest_transfer_node(finish, 4.5)
+	if source == null or destination == null or source == destination:
+		belt.queue_free()
+		conveyors.erase(belt)
+		return "As duas pontas precisam ficar a até 4,5 metros de máquinas ou mineradoras diferentes."
+	belt.source_machine = source
+	belt.destination_machine = destination
+	if source is Node3D and source.has_method("process_extractor"):
+		belt.resource_name = source.resource_name
+	elif source is Node3D and source.has_method("process_machine"):
+		belt.resource_name = source.output_resource
+	else:
+		belt.queue_free()
+		conveyors.erase(belt)
+		return "Não foi possível identificar o material da origem."
+	return "Esteira conectada: %s → %s." % [source.name, destination.name]
+
+func _nearest_transfer_node(point: Vector3, max_distance: float) -> Node3D:
+	var nearest: Node3D = null
+	var nearest_distance := max_distance
+	for candidate in machines + extractors:
+		if not is_instance_valid(candidate):
+			continue
+		var distance := candidate.global_position.distance_to(point)
+		if distance < nearest_distance:
+			nearest = candidate
+			nearest_distance = distance
+	return nearest
 
 func save_game() -> bool:
 	var save := ConfigFile.new()

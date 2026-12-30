@@ -8,7 +8,7 @@ const EXTRACTOR_SCRIPT = preload("res://Scripts/extractor.gd")
 
 var player: CharacterBody3D
 var ui
-var inventory := {"Ferro": 0, "Cobre": 0, "Pedra": 0, "Lingote": 0, "Placa": 0, "Haste": 0}
+var inventory := {"Ferro": 0, "Cobre": 0, "Pedra": 0, "Biomassa": 0, "Lingote": 0, "Placa": 0, "Haste": 0}
 var machines: Array[Node3D] = []
 var extractors: Array[Node3D] = []
 var world_time := 0.0
@@ -19,6 +19,10 @@ var startup_label: Label
 var build_preview: Node3D
 var conveyors: Array[Node3D] = []
 var free_conveyors: Array[Node3D] = []
+var generator: Node3D
+var generator_fuel_clock := 0.0
+var generator_fuel_interval := 30.0
+var generator_output := 50.0
 
 func _ready() -> void:
 	_create_build_preview()
@@ -83,6 +87,18 @@ func _show_startup_status(value: String) -> void:
 
 func _process(delta: float) -> void:
 	world_time += delta
+	power_capacity = 0.0
+	if generator != null and int(inventory.get("Biomassa", 0)) > 0:
+		generator_fuel_clock += delta
+		if generator_fuel_clock >= generator_fuel_interval:
+			generator_fuel_clock = 0.0
+			inventory["Biomassa"] = int(inventory["Biomassa"]) - 1
+		power_capacity = generator_output
+		generator.set_meta("running", true)
+	else:
+		generator_fuel_clock = 0.0
+		if generator != null:
+			generator.set_meta("running", false)
 	power_used = 0.0
 	for extractor in extractors:
 		if is_instance_valid(extractor):
@@ -123,6 +139,9 @@ func _build_world() -> void:
 	_add_ore_node("Cobre", Vector3(13, 0, 8), Color(0.78, 0.38, 0.16))
 	_add_ore_node("Cobre", Vector3(17, 0, 11), Color(0.78, 0.38, 0.16))
 	_add_ore_node("Pedra", Vector3(4, 0, 15), Color(0.42, 0.45, 0.47))
+	_add_ore_node("Biomassa", Vector3(-8, 0, 15), Color(0.20, 0.48, 0.16))
+	_add_ore_node("Biomassa", Vector3(-12, 0, 18), Color(0.20, 0.48, 0.16))
+	_add_ore_node("Biomassa", Vector3(-16, 0, 15), Color(0.20, 0.48, 0.16))
 
 func _build_player() -> void:
 	player = CharacterBody3D.new()
@@ -172,7 +191,7 @@ func _build_extractor(pos: Vector3, deposit: StaticBody3D, resource: String) -> 
 	return extractor
 
 func _build_generator(pos: Vector3) -> void:
-	var generator := Node3D.new()
+	generator = Node3D.new()
 	generator.name = "Gerador a biomassa"
 	generator.position = pos
 	add_child(generator)
@@ -194,7 +213,7 @@ func _build_generator(pos: Vector3) -> void:
 		pipe.material_override = mat
 		generator.add_child(pipe)
 	var label := Label3D.new()
-	label.text = "GERADOR | 50 MW"
+	label.text = "GERADOR | BIOMASSA"
 	label.position = Vector3(0, 3.25, -1.6)
 	label.font_size = 24
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -462,6 +481,7 @@ func save_game() -> bool:
 				"transferred_items": belt.transferred_items
 			})
 	save.set_value("factory", "free_conveyors", conveyor_states)
+	save.set_value("factory", "generator_fuel_clock", generator_fuel_clock)
 	return save.save("user://ferrovale_save.cfg") == OK
 
 func load_game() -> bool:
@@ -497,6 +517,7 @@ func load_game() -> bool:
 			conveyors.erase(old_belt)
 			old_belt.queue_free()
 	free_conveyors.clear()
+	generator_fuel_clock = float(save.get_value("factory", "generator_fuel_clock", 0.0))
 	var conveyor_states: Variant = save.get_value("factory", "free_conveyors", [])
 	if conveyor_states is Array:
 		for state in conveyor_states:

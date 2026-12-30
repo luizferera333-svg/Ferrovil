@@ -16,8 +16,10 @@ var power_capacity := 50.0
 var power_used := 0.0
 var ore_nodes: Array[StaticBody3D] = []
 var startup_label: Label
+var build_preview: MeshInstance3D
 
 func _ready() -> void:
+	_create_build_preview()
 	_show_startup_status("FERROVALE\nIniciando...")
 	_show_startup_status("FERROVALE\nCarregando mundo...")
 	_build_world()
@@ -29,6 +31,25 @@ func _ready() -> void:
 	_show_startup_status("FERROVALE\nCriando controles...")
 	_build_ui()
 	_show_startup_status("FERROVALE\nInicializado. Toque e aguarde.")
+
+func _create_build_preview() -> void:
+	build_preview = MeshInstance3D.new()
+	build_preview.name = "Previa de construcao"
+	var preview_mesh := BoxMesh.new()
+	preview_mesh.size = Vector3(3.8, 0.12, 3.5)
+	build_preview.mesh = preview_mesh
+	var preview_material := StandardMaterial3D.new()
+	preview_material.albedo_color = Color(0.1, 0.9, 0.35, 0.38)
+	preview_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	preview_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	build_preview.material_override = preview_material
+	build_preview.visible = false
+	add_child(build_preview)
+
+func set_build_preview(pos: Vector3, angle: float, visible: bool) -> void:
+	build_preview.global_position = pos + Vector3(0, 0.08, 0)
+	build_preview.rotation.y = angle
+	build_preview.visible = visible
 
 func _show_startup_status(value: String) -> void:
 	if startup_label == null:
@@ -291,7 +312,7 @@ func _machine(label: String, pos: Vector3, color: Color, output: String, inputs:
 	m.build(color)
 	machines.append(m)
 
-func place_machine(machine_type: String, world_position: Vector3) -> String:
+func place_machine(machine_type: String, world_position: Vector3, rotation_y: float = 0.0) -> String:
 	var label := ""
 	var color := Color.WHITE
 	var output := ""
@@ -332,6 +353,7 @@ func place_machine(machine_type: String, world_position: Vector3) -> String:
 	for resource in cost:
 		inventory[resource] = int(inventory.get(resource, 0)) - int(cost[resource])
 	_machine(label, world_position, color, output, inputs, cycle)
+	machines[machines.size() - 1].rotation.y = rotation_y
 	return label + " construída com sucesso."
 
 func _conveyor(pos: Vector3, length: float) -> Node3D:

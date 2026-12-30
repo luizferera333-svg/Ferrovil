@@ -149,9 +149,9 @@ func _add_ore_node(resource: String, pos: Vector3, color: Color) -> void:
 	ore_nodes.append(node)
 
 func mine_nearest_node() -> String:
-	var from := player.camera.global_position
-	var to := from + (-player.camera.global_transform.basis.z * 5.0)
-	var query := PhysicsRayQueryParameters3D.create(from, to)
+	var ray_start: Vector3 = player.camera.global_position
+	var ray_end: Vector3 = ray_start + (-player.camera.global_transform.basis.z * 5.0)
+	var query := PhysicsRayQueryParameters3D.create(ray_start, ray_end)
 	query.exclude = [player.get_rid()]
 	var hit := get_world_3d().direct_space_state.intersect_ray(query)
 	if hit.is_empty():

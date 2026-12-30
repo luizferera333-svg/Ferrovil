@@ -12,7 +12,7 @@ var inventory := {"Ferro": 0, "Cobre": 0, "Pedra": 0, "Lingote": 0, "Placa": 0, 
 var machines: Array[Node3D] = []
 var extractors: Array[Node3D] = []
 var world_time := 0.0
-var power_capacity := 40.0
+var power_capacity := 50.0
 var power_used := 0.0
 var ore_nodes: Array[StaticBody3D] = []
 var startup_label: Label
@@ -102,7 +102,8 @@ func _build_factory() -> void:
 	var smelter := machines[0]
 	var constructor := machines[1]
 	var assembler := machines[2]
-	var iron_extractor := _build_extractor(Vector3(-12, 0, -5), ore_nodes[0])
+	var iron_extractor := _build_extractor(Vector3(-12, 0, -5), ore_nodes[0], "Ferro")
+	var copper_extractor := _build_extractor(Vector3(13, 0, 8), ore_nodes[2], "Cobre")
 	var mining_belt := _conveyor(Vector3(-6, 0.65, -7.5), 13.0)
 	mining_belt.rotation.y = atan2(5.0, 12.0)
 	mining_belt.source_machine = iron_extractor
@@ -113,17 +114,23 @@ func _build_factory() -> void:
 	belt_one.destination_machine = constructor
 	belt_one.resource_name = "Lingote"
 	var belt_two := _conveyor(Vector3(13.5, 0.65, -10), 9.0)
-	belt_two.source_machine = constructor
+	belt_two.source_machine = smelter
 	belt_two.destination_machine = assembler
-	belt_two.resource_name = "Placa"
+	belt_two.resource_name = "Lingote"
+	var copper_belt := _conveyor(Vector3(15.5, 0.65, -1.0), 19.5)
+	copper_belt.rotation.y = atan2(18.0, 5.0)
+	copper_belt.source_machine = copper_extractor
+	copper_belt.destination_machine = assembler
+	copper_belt.resource_name = "Cobre"
 	_box("Plataforma industrial", Vector3(9, -0.05, -10), Vector3(30, 0.2, 12), Color(0.16, 0.18, 0.20))
 
-func _build_extractor(pos: Vector3, deposit: StaticBody3D) -> Node3D:
+func _build_extractor(pos: Vector3, deposit: StaticBody3D, resource: String) -> Node3D:
 	var extractor := Node3D.new()
-	extractor.name = "Mineradora automática de ferro"
+	extractor.name = "Mineradora automática de " + resource.to_lower()
 	extractor.set_script(EXTRACTOR_SCRIPT)
 	extractor.position = pos + Vector3(0, 0.05, 0)
 	extractor.deposit = deposit
+	extractor.resource_name = resource
 	add_child(extractor)
 	extractors.append(extractor)
 	return extractor
@@ -151,7 +158,7 @@ func _build_generator(pos: Vector3) -> void:
 		pipe.material_override = mat
 		generator.add_child(pipe)
 	var label := Label3D.new()
-	label.text = "GERADOR | 40 MW"
+	label.text = "GERADOR | 50 MW"
 	label.position = Vector3(0, 3.25, -1.6)
 	label.font_size = 24
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED

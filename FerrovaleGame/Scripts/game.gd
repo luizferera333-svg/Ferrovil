@@ -320,6 +320,8 @@ func _build_ui() -> void:
 	ui.set_script(UI_SCRIPT)
 	add_child(ui)
 	ui.setup(self, player)
+	if is_instance_valid(startup_label):
+		startup_label.visible = false
 
 func _box(label: String, pos: Vector3, size: Vector3, color: Color) -> MeshInstance3D:
 	var body := StaticBody3D.new()

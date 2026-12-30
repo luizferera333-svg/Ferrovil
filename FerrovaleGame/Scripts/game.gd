@@ -97,7 +97,7 @@ func _build_player() -> void:
 func _build_factory() -> void:
 	_machine("Fundição industrial", Vector3(0, 0, -10), Color(0.34, 0.42, 0.49), "Lingote", {"Ferro": 3}, 4.0)
 	_machine("Construtora", Vector3(9, 0, -10), Color(0.16, 0.48, 0.62), "Placa", {"Lingote": 2}, 5.0)
-	_machine("Montadora", Vector3(18, 0, -10), Color(0.22, 0.38, 0.52), "Haste", {"Lingote": 1, "Cobre": 1}, 6.0)
+	_machine("Montadora", Vector3(18, 0, -10), Color(0.22, 0.38, 0.52), "Haste", {"Placa": 1, "Cobre": 1}, 6.0)
 	_build_generator(Vector3(-7, 0, -10))
 	var smelter := machines[0]
 	var constructor := machines[1]
@@ -114,9 +114,9 @@ func _build_factory() -> void:
 	belt_one.destination_machine = constructor
 	belt_one.resource_name = "Lingote"
 	var belt_two := _conveyor(Vector3(13.5, 0.65, -10), 9.0)
-	belt_two.source_machine = smelter
+	belt_two.source_machine = constructor
 	belt_two.destination_machine = assembler
-	belt_two.resource_name = "Lingote"
+	belt_two.resource_name = "Placa"
 	var copper_belt := _conveyor(Vector3(15.5, 0.65, -1.0), 19.5)
 	copper_belt.rotation.y = atan2(18.0, 5.0)
 	copper_belt.source_machine = copper_extractor

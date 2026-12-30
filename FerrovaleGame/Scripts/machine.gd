@@ -131,8 +131,9 @@ func process_machine(delta: float, game) -> void:
 		var available := buffered + int(game.inventory.get(resource, 0))
 		if available < required:
 			has_inputs = false
-	if has_inputs and game.power_used + power_required <= game.power_capacity:
-		game.power_used += power_required
+	var effective_power: float = power_required * float(game.machine_power_multiplier)
+	if has_inputs and game.power_used + effective_power <= game.power_capacity:
+		game.power_used += effective_power
 		active = true
 	else:
 		active = false
@@ -149,7 +150,7 @@ func process_machine(delta: float, game) -> void:
 			input_buffer[resource] = int(input_buffer.get(resource, 0)) - from_buffer
 			var from_inventory: int = required - from_buffer
 			game.inventory[resource] = int(game.inventory.get(resource, 0)) - from_inventory
-	progress += delta
+	progress += delta / float(game.machine_cycle_multiplier)
 	status_label.text = "PRODUZINDO %d%% | SAÍDA %d" % [int(progress / cycle_seconds * 100.0), output_buffer]
 	indicator_material.albedo_color = Color(0.12, 1.0, 0.28)
 	indicator_material.emission = Color(0.05, 0.9, 0.12)

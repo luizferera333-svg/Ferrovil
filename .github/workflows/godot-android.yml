@@ -15,7 +15,7 @@ permissions:
 
 jobs:
   export-android:
-    name: Validate and export Android APK
+    name: Export and sign Android APK
     runs-on: ubuntu-latest
     env:
       ANDROID_HOME: /usr/local/lib/android/sdk
@@ -52,10 +52,36 @@ jobs:
           archive_output: false
           verbose: true
 
-      - name: Upload APK
+      - name: Sign APK with Android v2 and v3 signatures
+        run: |
+          APK="/home/runner/.local/share/godot/builds/Android/Ferrovale.apk"
+          KEYSTORE="$RUNNER_TEMP/ferrovale-dev.keystore"
+          SIGNED="$RUNNER_TEMP/Ferrovale-assinado.apk"
+          keytool -genkeypair -noprompt \
+            -keystore "$KEYSTORE" \
+            -storepass "ferrovale-dev-only" \
+            -keypass "ferrovale-dev-only" \
+            -alias ferrovale-dev \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=Ferrovale Development"
+          "$ANDROID_HOME/build-tools/35.0.0/zipalign" -f -p 4 "$APK" "$RUNNER_TEMP/Ferrovale-aligned.apk"
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" sign \
+            --ks "$KEYSTORE" \
+            --ks-key-alias ferrovale-dev \
+            --ks-pass pass:ferrovale-dev-only \
+            --key-pass pass:ferrovale-dev-only \
+            --v1-signing-enabled true \
+            --v2-signing-enabled true \
+            --v3-signing-enabled true \
+            --out "$SIGNED" "$RUNNER_TEMP/Ferrovale-aligned.apk"
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "$SIGNED"
+          mkdir -p FerrovaleGame/build
+          cp "$SIGNED" FerrovaleGame/build/Ferrovale-assinado.apk
+
+      - name: Upload signed APK
         uses: actions/upload-artifact@v4
         with:
-          name: Ferrovale-Android
-          path: /home/runner/.local/share/godot/builds/Android/Ferrovale.apk
+          name: Ferrovale-Android-assinado
+          path: FerrovaleGame/build/Ferrovale-assinado.apk
           if-no-files-found: error
           retention-days: 14

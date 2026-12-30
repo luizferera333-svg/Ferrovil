@@ -3,6 +3,13 @@ extends Node3D
 @export var belt_length := 9.0
 @export var item_count := 5
 @export var belt_speed := 1.35
+@export var transfer_interval := 2.0
+
+var source_machine: Node3D
+var destination_machine: Node3D
+var resource_name := "Lingote"
+var transfer_clock := 0.0
+var transferred_items := 0
 
 var items: Array[MeshInstance3D] = []
 var rollers: Array[MeshInstance3D] = []
@@ -17,6 +24,10 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	elapsed += delta
+	transfer_clock += delta
+	if transfer_clock >= transfer_interval:
+		transfer_clock = 0.0
+		_transfer_one_item()
 	for i in range(items.size()):
 		var item := items[i]
 		var travel := fposmod(elapsed * belt_speed + float(i) * belt_length / float(item_count), belt_length)
@@ -24,6 +35,15 @@ func _process(delta: float) -> void:
 		item.rotation.y += delta * 0.8
 	for roller in rollers:
 		roller.rotate_object_local(Vector3.RIGHT, delta * belt_speed * 1.8)
+
+func _transfer_one_item() -> void:
+	if not is_instance_valid(source_machine) or not is_instance_valid(destination_machine):
+		return
+	if int(source_machine.output_buffer) <= 0:
+		return
+	source_machine.output_buffer -= 1
+	destination_machine.input_buffer[resource_name] = int(destination_machine.input_buffer.get(resource_name, 0)) + 1
+	transferred_items += 1
 
 func _build_belt() -> void:
 	_add_box("Estrutura da esteira", Vector3.ZERO, Vector3(belt_length, 0.34, 1.8), BELT_DARK, 0.72)

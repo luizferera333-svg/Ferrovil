@@ -130,16 +130,19 @@ func _build_world() -> void:
 	sun.light_energy = 1.4
 	sun.shadow_enabled = true
 	add_child(sun)
-	var ground := _box("Terreno", Vector3(0, -0.6, 0), Vector3(180, 1, 180), Color(0.20, 0.25, 0.18))
-	ground.set_meta("ground", true)
-	for i in range(42):
-		var x := randf_range(-75, 75)
-		var z := randf_range(-75, 75)
-		if Vector2(x, z).length() > 18:
-			_tree(Vector3(x, 0, z))
-	for i in range(18):
-		var p := Vector3(randf_range(-65, 65), 0, randf_range(-65, 65))
-		_rock(p, randf_range(1.2, 2.8))
+
+	# Mundo ampliado: 420 x 420 metros, com um planalto inicial para a fábrica.
+	_build_terrain()
+	for i in range(260):
+		var p := Vector3(randf_range(-195.0, 195.0), 0.0, randf_range(-195.0, 195.0))
+		if Vector2(p.x, p.z).length() > 34.0:
+			p.y = _terrain_height(p.x, p.z)
+			_tree(p)
+	for i in range(105):
+		var p := Vector3(randf_range(-195.0, 195.0), 0.0, randf_range(-195.0, 195.0))
+		if Vector2(p.x, p.z).length() > 30.0:
+			p.y = _terrain_height(p.x, p.z)
+			_rock(p, randf_range(1.0, 3.2))
 	_add_ore_node("Ferro", Vector3(-12, 0, -5), Color(0.55, 0.25, 0.12))
 	_add_ore_node("Ferro", Vector3(-16, 0, -8), Color(0.55, 0.25, 0.12))
 	_add_ore_node("Cobre", Vector3(13, 0, 8), Color(0.78, 0.38, 0.16))
@@ -149,6 +152,54 @@ func _build_world() -> void:
 	_add_ore_node("Biomassa", Vector3(-12, 0, 18), Color(0.20, 0.48, 0.16))
 	_add_ore_node("Biomassa", Vector3(-16, 0, 15), Color(0.20, 0.48, 0.16))
 
+func _terrain_height(x: float, z: float) -> float:
+	var distance := Vector2(x, z).length()
+	var fade := clampf((distance - 24.0) / 42.0, 0.0, 1.0)
+	var broad := sin(x * 0.026) * 5.2 + cos(z * 0.021) * 4.1
+	var detail := sin((x + z) * 0.067) * 1.4 + cos((x - z) * 0.052) * 1.1
+	return (broad + detail) * fade
+
+func _build_terrain() -> void:
+	var vertices := PackedVector3Array()
+	var indices := PackedInt32Array()
+	var resolution := 101
+	var extent := 210.0
+	var step := extent * 2.0 / float(resolution - 1)
+	for z in range(resolution):
+		for x in range(resolution):
+			var wx := -extent + float(x) * step
+			var wz := -extent + float(z) * step
+			vertices.append(Vector3(wx, _terrain_height(wx, wz), wz))
+	for z in range(resolution - 1):
+		for x in range(resolution - 1):
+			var a := z * resolution + x
+			var b := a + 1
+			var c := a + resolution
+			var d := c + 1
+			indices.append_array(PackedInt32Array([a, c, b, b, c, d]))
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = vertices
+	arrays[Mesh.ARRAY_INDEX] = indices
+	var terrain_mesh := ArrayMesh.new()
+	terrain_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	var terrain := StaticBody3D.new()
+	terrain.name = "Terreno natural 420m"
+	var visual := MeshInstance3D.new()
+	visual.mesh = terrain_mesh
+	var ground_material := StandardMaterial3D.new()
+	ground_material.albedo_color = Color(0.19, 0.27, 0.16)
+	ground_material.roughness = 0.96
+	ground_material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	visual.material_override = ground_material
+	terrain.add_child(visual)
+	var collision := CollisionShape3D.new()
+	var shape := ConcavePolygonShape3D.new()
+	shape.set_faces(terrain_mesh.get_faces())
+	collision.shape = shape
+	terrain.add_child(collision)
+	terrain.set_meta("ground", true)
+	add_child(terrain)
 func _build_player() -> void:
 	player = CharacterBody3D.new()
 	player.set_script(PLAYER_SCRIPT)
@@ -267,56 +318,94 @@ func _box(label: String, pos: Vector3, size: Vector3, color: Color) -> MeshInsta
 	return mesh
 
 func _tree(pos: Vector3) -> void:
-	_box("Tronco", pos + Vector3(0, 1.3, 0), Vector3(0.65, 2.6, 0.65), Color(0.25, 0.14, 0.08))
-	var crown := MeshInstance3D.new()
-	var m := SphereMesh.new()
-	m.radius = 2.0
-	m.height = 4.0
-	crown.mesh = m
-	crown.position = pos + Vector3(0, 4, 0)
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(0.12, 0.28, 0.13)
-	crown.material_override = mat
-	add_child(crown)
-
+	var tree := Node3D.new()
+	tree.name = "Árvore natural"
+	tree.position = pos
+	add_child(tree)
+	var trunk := MeshInstance3D.new()
+	var trunk_mesh := CylinderMesh.new()
+	trunk_mesh.top_radius = 0.20
+	trunk_mesh.bottom_radius = 0.42
+	trunk_mesh.height = randf_range(4.0, 6.5)
+	trunk.mesh = trunk_mesh
+	trunk.position.y = trunk_mesh.height * 0.5
+	trunk.rotation.z = randf_range(-0.07, 0.07)
+	var bark := StandardMaterial3D.new()
+	bark.albedo_color = Color(0.19, 0.105, 0.055)
+	bark.roughness = 0.98
+	trunk.material_override = bark
+	tree.add_child(trunk)
+	for branch_index in range(4):
+		var branch := MeshInstance3D.new()
+		var branch_mesh := CylinderMesh.new()
+		branch_mesh.top_radius = 0.045
+		branch_mesh.bottom_radius = 0.13
+		branch_mesh.height = randf_range(1.0, 1.8)
+		branch.mesh = branch_mesh
+		branch.position = Vector3(randf_range(-0.55, 0.55), trunk_mesh.height * randf_range(0.48, 0.82), randf_range(-0.45, 0.45))
+		branch.rotation_degrees = Vector3(randf_range(-35, 35), randf_range(0, 360), randf_range(-48, 48))
+		branch.material_override = bark
+		tree.add_child(branch)
+	for crown_index in range(7):
+		var crown := MeshInstance3D.new()
+		var foliage := SphereMesh.new()
+		foliage.radial_segments = 10
+		foliage.rings = 6
+		foliage.radius = randf_range(1.0, 1.65)
+		foliage.height = foliage.radius * randf_range(1.25, 1.8)
+		crown.mesh = foliage
+		crown.position = Vector3(randf_range(-1.25, 1.25), trunk_mesh.height * 0.68 + randf_range(-0.8, 1.25), randf_range(-1.15, 1.15))
+		crown.scale = Vector3(randf_range(0.85, 1.2), 1.0, randf_range(0.85, 1.2))
+		var leaves := StandardMaterial3D.new()
+		leaves.albedo_color = Color(randf_range(0.055, 0.12), randf_range(0.20, 0.34), randf_range(0.07, 0.14))
+		leaves.roughness = 0.92
+		crown.material_override = leaves
+		tree.add_child(crown)
 func _rock(pos: Vector3, radius: float) -> void:
 	var rock := MeshInstance3D.new()
 	var mesh := SphereMesh.new()
+	mesh.radial_segments = 9
+	mesh.rings = 5
 	mesh.radius = radius
-	mesh.height = radius * 1.5
+	mesh.height = radius * randf_range(1.0, 1.55)
 	rock.mesh = mesh
-	rock.position = pos + Vector3(0, radius * 0.45, 0)
+	rock.position = pos + Vector3(0, radius * 0.30, 0)
+	rock.scale = Vector3(randf_range(0.8, 1.45), randf_range(0.65, 1.0), randf_range(0.8, 1.35))
+	rock.rotation = Vector3(randf_range(-0.2, 0.2), randf_range(0.0, TAU), randf_range(-0.2, 0.2))
 	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(0.28, 0.30, 0.29)
+	mat.albedo_color = Color(randf_range(0.19, 0.32), randf_range(0.21, 0.34), randf_range(0.20, 0.31))
+	mat.roughness = 0.94
 	rock.material_override = mat
 	add_child(rock)
-
 func _add_ore_node(resource: String, pos: Vector3, color: Color) -> void:
 	var node := StaticBody3D.new()
 	node.name = "Jazida_" + resource
 	node.position = pos
 	node.set_meta("resource", resource)
 	node.set_meta("remaining", 30)
-	var visual := MeshInstance3D.new()
-	var mesh := SphereMesh.new()
-	mesh.radius = 1.25
-	mesh.height = 1.45
-	visual.mesh = mesh
-	visual.scale = Vector3(1.35, 0.65, 1.15)
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = color
-	mat.metallic = 0.35
-	mat.roughness = 0.72
-	visual.material_override = mat
-	node.add_child(visual)
+	for i in range(6):
+		var chunk := MeshInstance3D.new()
+		var chunk_mesh := SphereMesh.new()
+		chunk_mesh.radial_segments = 8
+		chunk_mesh.rings = 5
+		chunk_mesh.radius = randf_range(0.55, 1.0)
+		chunk_mesh.height = chunk_mesh.radius * randf_range(1.0, 1.65)
+		chunk.mesh = chunk_mesh
+		chunk.position = Vector3(randf_range(-1.05, 1.05), randf_range(0.25, 0.7), randf_range(-1.05, 1.05))
+		chunk.rotation = Vector3(randf_range(-0.3, 0.3), randf_range(0.0, TAU), randf_range(-0.3, 0.3))
+		var mat := StandardMaterial3D.new()
+		mat.albedo_color = color.lightened(randf_range(-0.12, 0.18))
+		mat.metallic = 0.58 if resource == "Ferro" or resource == "Cobre" else 0.12
+		mat.roughness = 0.42
+		chunk.material_override = mat
+		node.add_child(chunk)
 	var collision := CollisionShape3D.new()
 	var shape := SphereShape3D.new()
-	shape.radius = 1.4
+	shape.radius = 1.65
 	collision.shape = shape
 	node.add_child(collision)
 	add_child(node)
 	ore_nodes.append(node)
-
 func mine_nearest_node() -> String:
 	var ray_start: Vector3 = player.camera.global_position
 	var ray_end: Vector3 = ray_start + (-player.camera.global_transform.basis.z * 5.0)

@@ -51,6 +51,8 @@ func build(color: Color) -> void:
 		_box("Tampa lateral", Vector3(side * 1.62, 2.65, -0.2), Vector3(0.06, 0.52, 0.9), color, 0.65)
 		_cylinder("Junta lateral", Vector3(side * 1.68, 0.82, 0.65), 0.18, 0.12, YELLOW, 0.5)
 
+	_build_machine_identity(color)
+
 	# Status lamp and readable machine label
 	indicator = MeshInstance3D.new()
 	var lamp := SphereMesh.new()
@@ -81,6 +83,46 @@ func build(color: Color) -> void:
 	status_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	status_label.text = "AGUARDANDO INSUMOS"
 	add_child(status_label)
+
+func _build_machine_identity(color: Color) -> void:
+	# Cada categoria recebe uma silhueta própria para evitar máquinas idênticas.
+	match machine_name:
+		"Fundição industrial":
+			_cylinder("Forno de fusão", Vector3(0, 2.55, 0.15), 0.78, 1.55, Color(0.16, 0.19, 0.21), 0.82)
+			_cylinder("Anel refratário", Vector3(0, 3.22, 0.15), 0.88, 0.16, ORANGE, 0.55)
+			_box("Porta do forno", Vector3(0, 1.45, -1.59), Vector3(1.0, 1.0, 0.12), Color(0.28, 0.12, 0.07), 0.45)
+			_box("Janela incandescente", Vector3(0, 1.55, -1.67), Vector3(0.48, 0.42, 0.035), Color(1.0, 0.24, 0.025), 0.1)
+		"Construtora":
+			_box("Mesa de montagem", Vector3(0, 0.72, -0.15), Vector3(2.2, 0.18, 1.7), Color(0.12, 0.16, 0.18), 0.8)
+			for x in [-0.8, 0.8]:
+				_cylinder("Coluna do atuador", Vector3(x, 2.7, -0.2), 0.16, 1.65, YELLOW, 0.72)
+				_cylinder("Pistão", Vector3(x, 1.85, -0.2), 0.10, 0.65, Color(0.68, 0.73, 0.76), 0.9)
+			_box("Travessa superior", Vector3(0, 3.55, -0.2), Vector3(2.15, 0.28, 0.45), ORANGE, 0.65)
+		"Montadora":
+			for x in [-0.85, 0.85]:
+				_box("Módulo de montagem", Vector3(x, 2.0, 0.15), Vector3(0.72, 2.3, 1.25), color, 0.72)
+				_cylinder("Eixo de montagem", Vector3(x, 2.0, -0.58), 0.22, 0.18, YELLOW, 0.8)
+			_box("Ponte robótica", Vector3(0, 3.45, 0.15), Vector3(2.8, 0.22, 0.35), ORANGE, 0.7)
+			_pipe("Braço robótico", Vector3(0, 3.35, -0.1), Vector3(0.55, 2.25, -0.85), 0.13, YELLOW)
+		"Bobinadora de cobre":
+			for x in [-0.72, 0.72]:
+				_cylinder("Bobina de cobre", Vector3(x, 1.95, -1.62), 0.48, 0.34, Color(0.78, 0.34, 0.12), 0.88)
+				_cylinder("Núcleo da bobina", Vector3(x, 1.95, -1.82), 0.13, 0.08, STEEL, 0.9)
+			_box("Suporte de bobinas", Vector3(0, 1.95, -1.48), Vector3(2.35, 1.35, 0.12), DARK, 0.75)
+		"Prensa industrial":
+			_box("Mesa de prensagem", Vector3(0, 0.82, -0.25), Vector3(2.45, 0.22, 2.0), STEEL, 0.82)
+			_box("Cabeçote hidráulico", Vector3(0, 3.05, -0.25), Vector3(2.25, 0.65, 1.8), ORANGE, 0.7)
+			_cylinder("Cilindro hidráulico", Vector3(0, 2.35, -0.25), 0.34, 0.95, Color(0.72, 0.76, 0.78), 0.92)
+			for x in [-0.95, 0.95]:
+				_cylinder("Coluna hidráulica", Vector3(x, 2.15, -0.25), 0.12, 2.6, YELLOW, 0.8)
+		"Fábrica de engrenagens":
+			for x in [-0.72, 0.72]:
+				_cylinder("Carcaça redutora", Vector3(x, 2.0, -1.6), 0.58, 0.28, Color(0.18, 0.23, 0.20), 0.85)
+				_cylinder("Engrenagem visível", Vector3(x, 2.0, -1.79), 0.38, 0.12, YELLOW, 0.9)
+				_cylinder("Cubo da engrenagem", Vector3(x, 2.0, -1.88), 0.12, 0.08, STEEL, 0.9)
+			_box("Caixa de transmissão", Vector3(0, 1.95, -1.42), Vector3(2.5, 1.4, 0.16), DARK, 0.8)
+		_:
+			_box("Módulo de processo", Vector3(0, 3.65, 0.1), Vector3(1.6, 0.22, 1.4), color, 0.7)
 
 func thirty_six() -> int:
 	return 36

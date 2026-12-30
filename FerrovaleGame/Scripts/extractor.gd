@@ -34,7 +34,7 @@ func _ready() -> void:
 	lamp.material_override = lamp_material
 	add_child(lamp)
 	status_label = Label3D.new()
-	status_label.text = "AGUARDANDO"
+	status_label.text = "MINERADORA DE " + resource_name.to_upper()
 	status_label.position = Vector3(0, 4.0, 0)
 	status_label.font_size = 22
 	status_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -52,7 +52,7 @@ func process_extractor(delta: float, game) -> void:
 	game.power_used += power_required
 	active = true
 	extraction_clock += delta
-	status_label.text = "EXTRAINDO | ESTOQUE %d" % output_buffer
+	status_label.text = "EXTRAINDO " + resource_name.to_upper() + " | ESTOQUE %d" % output_buffer
 	lamp_material.albedo_color = Color(0.1, 1.0, 0.2)
 	lamp_material.emission = Color(0.05, 0.9, 0.1)
 	if extraction_clock >= extraction_interval:

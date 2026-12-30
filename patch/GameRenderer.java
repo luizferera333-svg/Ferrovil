@@ -386,9 +386,25 @@ final class GameRenderer implements GLSurfaceView.Renderer {
         drawRaw(data,r,g,b);
     }
     private void drawRock(float x,float y,float z,float sx,float sy,float sz,int seed,float r,float g,float b){
-        int sides=9;float[][] ring=new float[3][sides*3];
-        for(int j=0;j<3;j++)for(int i=0;i<sides;i++){double a=i*Math.PI*2/sides;float jitter=.78f+.22f*((seed*17+i*13+j*7)%11)/10f;float yy=(j==0?-.5f:(j==1?-.08f:.5f))*sy;float rad=(j==1?1.0f:(j==0?.72f:.48f))*jitter;ring[j][i*3]=x+(float)Math.cos(a)*sx*.5f*rad;ring[j][i*3+1]=y+yy;ring[j][i*3+2]=z+(float)Math.sin(a)*sz*.5f*rad;}
-        float[] data=new float[2*sides*18];int k=0;for(int j=0;j<2;j++)for(int i=0;i<sides;i++){int n=(i+1)%sides;int[] ids={i,n,n+sides,i,n+sides,i+sides};for(int id:ids){int rr=id/sides,cc=id%sides;for(int q=0;q<3;q++)data[k++]=ring[j+rr][cc*3+q];}}
+        int sides=11;float[][] ring=new float[3][sides*3];
+        float phase=(seed%97)*.071f;
+        for(int j=0;j<3;j++)for(int i=0;i<sides;i++){
+            double a=i*Math.PI*2/sides+phase;
+            float wave=(float)Math.sin(i*2.31f+seed*.17f);
+            float jitter=.76f+.20f*((seed*17+i*13+j*7)&15)/15f+.055f*wave;
+            float yy=(j==0?-.50f:(j==1?-.10f:.48f))*sy;
+            float rad=(j==1?1.0f:(j==0?.70f:.46f))*jitter;
+            float asymX=1.0f+.10f*(float)Math.sin(a*2.0+phase);
+            float asymZ=1.0f+.12f*(float)Math.cos(a*3.0-phase);
+            ring[j][i*3]=x+(float)Math.cos(a)*sx*.5f*rad*asymX;
+            ring[j][i*3+1]=y+yy+(j==1?wave*.045f*sy:0f);
+            ring[j][i*3+2]=z+(float)Math.sin(a)*sz*.5f*rad*asymZ;
+        }
+        float[] data=new float[2*sides*18];int k=0;
+        for(int j=0;j<2;j++)for(int i=0;i<sides;i++){
+            int n=(i+1)%sides;int[] ids={i,n,n+sides,i,n+sides,i+sides};
+            for(int id:ids){int rr=id/sides,cc=id%sides;for(int q=0;q<3;q++)data[k++]=ring[rr][cc*3+q];}
+        }
         drawRaw(data,r,g,b);
     }
     private void drawRaw(float[] data,float r,float g,float b){ByteBuffer bb=ByteBuffer.allocateDirect(data.length*4).order(ByteOrder.nativeOrder());FloatBuffer fb=bb.asFloatBuffer();fb.put(data).position(0);setMaterial(r,g,b);GLES30.glVertexAttribPointer(0,3,GLES30.GL_FLOAT,false,0,fb);GLES30.glDrawArrays(GLES30.GL_TRIANGLES,0,data.length/3);}

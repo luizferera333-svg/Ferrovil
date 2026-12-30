@@ -65,6 +65,10 @@ func setup(game_ref, player_ref) -> void:
 	mine.pressed.connect(_collect)
 	var build := _make_button(root, "FABRICA", Vector2(1120, 500), Vector2(140, 70))
 	build.pressed.connect(_build_machine)
+	var save_button := _make_button(root, "SALVAR", Vector2(970, 18), Vector2(125, 52))
+	save_button.pressed.connect(_save_game)
+	var load_button := _make_button(root, "CARREGAR", Vector2(1105, 18), Vector2(145, 52))
+	load_button.pressed.connect(_load_game)
 
 func _make_button(root: Control, caption: String, pos: Vector2, button_size: Vector2) -> Button:
 	var b := Button.new()
@@ -121,3 +125,15 @@ func _collect() -> void:
 func _build_machine() -> void:
 	message.text = "Construção livre ainda será implementada nesta etapa."
 
+
+func _save_game() -> void:
+	if game.save_game():
+		message.text = "Jogo salvo neste dispositivo."
+	else:
+		message.text = "Falha ao salvar o jogo."
+
+func _load_game() -> void:
+	if game.load_game():
+		message.text = "Jogo carregado."
+	else:
+		message.text = "Nenhum salvamento encontrado."

@@ -8,6 +8,7 @@ var progress := 0.0
 var active := false
 var input_buffer: Dictionary = {}
 var output_buffer := 0
+var power_required := 10.0
 var indicator: MeshInstance3D
 var status_label: Label3D
 var indicator_material: StandardMaterial3D
@@ -78,7 +79,7 @@ func build(color: Color) -> void:
 	status_label.font_size = 20
 	status_label.modulate = Color(0.75, 0.9, 0.98)
 	status_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	status_label.text = "AGUARDANDO INSUMOS"
+	status_label.text = "SEM ENERGIA" if has_inputs else "AGUARDANDO INSUMOS"
 	add_child(status_label)
 
 func thirty_six() -> int:
@@ -130,7 +131,11 @@ func process_machine(delta: float, game) -> void:
 		var available := buffered + int(game.inventory.get(resource, 0))
 		if available < required:
 			has_inputs = false
-	active = has_inputs
+	if has_inputs and game.power_used + power_required <= game.power_capacity:
+		game.power_used += power_required
+		active = true
+	else:
+		active = false
 	if not active:
 		progress = 0.0
 		status_label.text = "AGUARDANDO INSUMOS"

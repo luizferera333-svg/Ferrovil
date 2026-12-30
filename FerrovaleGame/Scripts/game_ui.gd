@@ -16,6 +16,8 @@ var build_panel: Panel
 var placement_button: Button
 var selected_machine := ""
 var build_rotation := 0.0
+var conveyor_start := Vector3.ZERO
+var conveyor_start_set := false
 
 func setup(game_ref, player_ref) -> void:
 	game = game_ref
@@ -77,7 +79,7 @@ func setup(game_ref, player_ref) -> void:
 	build.pressed.connect(_build_machine)
 	build_panel = Panel.new()
 	build_panel.position = Vector2(390, 180)
-	build_panel.size = Vector2(500, 300)
+	build_panel.size = Vector2(500, 360)
 	build_panel.visible = false
 	build_panel.mouse_filter = Control.MOUSE_FILTER_STOP
 	var panel_style := StyleBoxFlat.new()
@@ -98,16 +100,18 @@ func setup(game_ref, player_ref) -> void:
 	constructor_button.pressed.connect(func(): _select_machine("Construtora"))
 	var assembler_button := _make_button(build_panel, "MONTADORA | 10 Ferro + 5 Cobre", Vector2(20, 179), Vector2(460, 48))
 	assembler_button.pressed.connect(func(): _select_machine("Montadora"))
-	placement_button = _make_button(build_panel, "POSICIONAR MÁQUINA", Vector2(20, 238), Vector2(285, 45))
+	var conveyor_button := _make_button(build_panel, "ESTEIRA | conectar duas máquinas", Vector2(20, 235), Vector2(460, 48))
+	conveyor_button.pressed.connect(func(): _select_machine("Esteira"))
+	placement_button = _make_button(build_panel, "MARCAR PONTO", Vector2(20, 300), Vector2(285, 45))
 	placement_button.disabled = true
 	placement_button.pressed.connect(_place_selected_machine)
-	var rotate_button := _make_button(build_panel, "GIRAR 90°", Vector2(20, 238), Vector2(140, 45))
+	var rotate_button := _make_button(build_panel, "GIRAR 90°", Vector2(20, 300), Vector2(140, 45))
 	rotate_button.pressed.connect(_rotate_build)
-	placement_button.position = Vector2(170, 238)
+	placement_button.position = Vector2(170, 300)
 	placement_button.size = Vector2(180, 45)
-	var cancel_place_button := _make_button(build_panel, "CANCELAR", Vector2(360, 238), Vector2(120, 45))
+	var cancel_place_button := _make_button(build_panel, "CANCELAR", Vector2(360, 300), Vector2(120, 45))
 	cancel_place_button.pressed.connect(_cancel_build)
-	var close_button := _make_button(build_panel, "FECHAR", Vector2(320, 238), Vector2(160, 45))
+	var close_button := _make_button(build_panel, "FECHAR", Vector2(320, 300), Vector2(160, 45))
 	close_button.pressed.connect(func(): build_panel.visible = false)
 	var save_button := _make_button(root, "SALVAR", Vector2(970, 18), Vector2(125, 52))
 	save_button.pressed.connect(_save_game)
@@ -127,7 +131,7 @@ func _make_button(root: Control, caption: String, pos: Vector2, button_size: Vec
 func _process(_delta: float) -> void:
 	screen_size = get_viewport().get_visible_rect().size
 	if game:
-		if not selected_machine.is_empty():
+		if not selected_machine.is_empty() and selected_machine != "Esteira":
 			var forward := -player.global_transform.basis.z
 			var target := player.global_position + forward * 8.0
 			target.y = 0.0
@@ -184,14 +188,17 @@ func _build_machine() -> void:
 
 func _select_machine(machine_type: String) -> void:
 	selected_machine = machine_type
+	conveyor_start_set = false
 	placement_button.disabled = false
-	message.text = machine_type + " selecionada. Toque em POSICIONAR MÁQUINA."
+	placement_button.text = "MARCAR PONTO INICIAL" if machine_type == "Esteira" else "POSICIONAR MÁQUINA"
+	message.text = "Marque a primeira ponta da esteira." if machine_type == "Esteira" else machine_type + " selecionada. Toque em POSICIONAR MÁQUINA."
 
 func _rotate_build() -> void:
 	build_rotation = wrapf(build_rotation + PI * 0.5, 0.0, TAU)
 
 func _cancel_build() -> void:
 	selected_machine = ""
+	conveyor_start_set = false
 	build_panel.visible = false
 	placement_button.disabled = true
 	game.set_build_preview(Vector3.ZERO, 0.0, false)
@@ -205,6 +212,21 @@ func _place_selected_machine() -> void:
 	target.y = 0.0
 	target.x = snappedf(target.x, 1.0)
 	target.z = snappedf(target.z, 1.0)
+	if selected_machine == "Esteira":
+		if not conveyor_start_set:
+			conveyor_start = target
+			conveyor_start_set = true
+			placement_button.text = "MARCAR PONTO FINAL"
+			message.text = "Ponto inicial marcado. Vá até a máquina de destino e marque o final."
+			return
+		message.text = game.place_free_conveyor(conveyor_start, target)
+		if message.text.begins_with("Esteira conectada:"):
+			build_panel.visible = false
+			selected_machine = ""
+			conveyor_start_set = false
+			placement_button.disabled = true
+			game.set_build_preview(Vector3.ZERO, 0.0, false)
+		return
 	message.text = game.place_machine(selected_machine, target, build_rotation)
 	if message.text.ends_with("construída com sucesso."):
 		build_panel.visible = false

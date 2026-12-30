@@ -6,6 +6,8 @@ var input_resources: Dictionary = {"Ferro": 3}
 var cycle_seconds := 5.0
 var progress := 0.0
 var active := false
+var input_buffer: Dictionary = {}
+var output_buffer := 0
 var indicator: MeshInstance3D
 var status_label: Label3D
 var indicator_material: StandardMaterial3D
@@ -123,7 +125,10 @@ func _pipe(part_name: String, start: Vector3, finish: Vector3, radius: float, co
 func process_machine(delta: float, game) -> void:
 	var has_inputs := true
 	for resource in input_resources:
-		if int(game.inventory.get(resource, 0)) < int(input_resources[resource]):
+		var required := int(input_resources[resource])
+		var buffered := int(input_buffer.get(resource, 0))
+		var available := buffered + int(game.inventory.get(resource, 0))
+		if available < required:
 			has_inputs = false
 	active = has_inputs
 	if not active:
@@ -134,11 +139,15 @@ func process_machine(delta: float, game) -> void:
 		return
 	if progress == 0.0:
 		for resource in input_resources:
-			game.inventory[resource] -= int(input_resources[resource])
+			var required := int(input_resources[resource])
+			var from_buffer := min(required, int(input_buffer.get(resource, 0)))
+			input_buffer[resource] = int(input_buffer.get(resource, 0)) - from_buffer
+			var from_inventory := required - from_buffer
+			game.inventory[resource] = int(game.inventory.get(resource, 0)) - from_inventory
 	progress += delta
-	status_label.text = "PRODUZINDO %d%%" % int(progress / cycle_seconds * 100.0)
+	status_label.text = "PRODUZINDO %d%% | SAÍDA %d" % [int(progress / cycle_seconds * 100.0), output_buffer]
 	indicator_material.albedo_color = Color(0.12, 1.0, 0.28)
 	indicator_material.emission = Color(0.05, 0.9, 0.12)
 	if progress >= cycle_seconds:
 		progress = 0.0
-		game.inventory[output_resource] = int(game.inventory.get(output_resource, 0)) + 1
+		output_buffer += 1

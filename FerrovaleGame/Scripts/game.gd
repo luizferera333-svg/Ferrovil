@@ -16,7 +16,7 @@ var power_capacity := 50.0
 var power_used := 0.0
 var ore_nodes: Array[StaticBody3D] = []
 var startup_label: Label
-var build_preview: MeshInstance3D
+var build_preview: Node3D
 
 func _ready() -> void:
 	_create_build_preview()
@@ -33,21 +33,33 @@ func _ready() -> void:
 	_show_startup_status("FERROVALE\nInicializado. Toque e aguarde.")
 
 func _create_build_preview() -> void:
-	build_preview = MeshInstance3D.new()
-	build_preview.name = "Previa de construcao"
-	var preview_mesh := BoxMesh.new()
-	preview_mesh.size = Vector3(3.8, 0.12, 3.5)
-	build_preview.mesh = preview_mesh
-	var preview_material := StandardMaterial3D.new()
-	preview_material.albedo_color = Color(0.1, 0.9, 0.35, 0.38)
-	preview_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	preview_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	build_preview.material_override = preview_material
+	build_preview = Node3D.new()
+	build_preview.name = "Previa fantasma da maquina"
+	build_preview.set_script(MACHINE_SCRIPT)
+	build_preview.machine_name = "PRÉVIA"
+	build_preview.build(Color(0.1, 0.9, 0.35))
+	_make_preview_transparent(build_preview)
 	build_preview.visible = false
 	add_child(build_preview)
 
+func _make_preview_transparent(parent: Node) -> void:
+	for child in parent.get_children():
+		if child is MeshInstance3D:
+			var mesh_part := child as MeshInstance3D
+			if mesh_part.material_override is StandardMaterial3D:
+				var ghost_material := (mesh_part.material_override as StandardMaterial3D).duplicate() as StandardMaterial3D
+				ghost_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+				var base_color := ghost_material.albedo_color
+				ghost_material.albedo_color = Color(base_color.r, base_color.g, base_color.b, 0.32)
+				ghost_material.shading_mode = BaseMaterial3D.SHADING_MODE_PER_PIXEL
+				mesh_part.material_override = ghost_material
+		elif child is Label3D:
+			var ghost_label := child as Label3D
+			ghost_label.modulate = Color(0.3, 1.0, 0.55, 0.55)
+		_make_preview_transparent(child)
+
 func set_build_preview(pos: Vector3, angle: float, visible: bool) -> void:
-	build_preview.global_position = pos + Vector3(0, 0.08, 0)
+	build_preview.global_position = pos
 	build_preview.rotation.y = angle
 	build_preview.visible = visible
 

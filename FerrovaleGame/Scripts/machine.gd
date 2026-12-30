@@ -37,9 +37,9 @@ func build(color: Color) -> void:
 	_cylinder("Tampa de pressão", Vector3(0, 3.52, 0), 0.92, 0.20, color, 0.65)
 	_cylinder("Chaminé", Vector3(0.82, 4.0, 0.55), 0.25, 0.9, DARK, 0.8)
 	_cylinder("Boca da chaminé", Vector3(0.82, 4.48, 0.55), 0.31, 0.12, ORANGE, 0.45)
-	_pipe(Vector3(-1.18, 2.7, 0.35), Vector3(-1.18, 3.45, 0.35), 0.12, ORANGE)
-	_pipe(Vector3(-1.18, 3.45, 0.35), Vector3(-0.55, 3.45, 0.35), 0.12, ORANGE)
-	_pipe(Vector3(1.18, 2.5, -0.35), Vector3(1.18, 3.25, -0.35), 0.10, YELLOW)
+	_pipe("Tubo lateral vertical", Vector3(-1.18, 2.7, 0.35), Vector3(-1.18, 3.45, 0.35), 0.12, ORANGE)
+	_pipe("Tubo lateral horizontal", Vector3(-1.18, 3.45, 0.35), Vector3(-0.55, 3.45, 0.35), 0.12, ORANGE)
+	_pipe("Tubo de serviço", Vector3(1.18, 2.5, -0.35), Vector3(1.18, 3.25, -0.35), 0.10, YELLOW)
 
 	# Side ventilation and service details
 	for side in [-1.0, 1.0]:

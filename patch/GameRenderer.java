@@ -11,7 +11,7 @@ import javax.microedition.khronos.opengles.GL10;
 
 final class GameRenderer implements GLSurfaceView.Renderer {
     static { System.loadLibrary("ferrovale"); }
-    private int program, mvpLoc, colorLoc, metallicLoc, roughnessLoc, cameraLoc;
+    private int program, mvpLoc, colorLoc, metallicLoc, roughnessLoc, cameraLoc, timeLoc;
     private FloatBuffer vertices;
     private final float[] projection=new float[16], view=new float[16], vp=new float[16], model=new float[16], mvp=new float[16];
     private volatile float inputX,inputY,yaw,pitch;
@@ -19,13 +19,13 @@ final class GameRenderer implements GLSurfaceView.Renderer {
     private int vertexCount;
     void setInput(float x,float y,float a,float b){inputX=x;inputY=y;yaw=a;pitch=b;}
     @Override public void onSurfaceCreated(GL10 gl,EGLConfig config){
-        GLES30.glClearColor(0.48f,0.61f,0.68f,1f); GLES30.glEnable(GLES30.GL_DEPTH_TEST);
+        GLES30.glClearColor(0.47f,0.61f,0.70f,1f); GLES30.glEnable(GLES30.GL_DEPTH_TEST);
         String vs="#version 300 es\n"+
             "layout(location=0) in vec3 p; uniform mat4 uMVP; out vec3 vWorld;\n"+
             "void main(){vWorld=p;gl_Position=uMVP*vec4(p,1.0);}";
         String fs="#version 300 es\n"+
             "precision highp float; in vec3 vWorld; out vec4 fragColor;\n"+
-            "uniform vec4 uColor; uniform float uMetallic; uniform float uRoughness; uniform vec3 uCamera;\n"+
+            "uniform vec4 uColor; uniform float uMetallic; uniform float uRoughness; uniform vec3 uCamera; uniform float uTime;\n"+
             "const float PI=3.14159265359;\n"+
             "float hash31(vec3 p){p=fract(p*.1031);p+=dot(p,p.yzx+33.33);return fract((p.x+p.y)*p.z);}\n"+
             "float distributionGGX(vec3 N,vec3 H,float r){float a=r*r;float a2=a*a;float nh=max(dot(N,H),0.0);float d=nh*nh*(a2-1.0)+1.0;return a2/max(PI*d*d,.0001);}\n"+
@@ -33,7 +33,7 @@ final class GameRenderer implements GLSurfaceView.Renderer {
             "vec3 fresnelSchlick(float hv,vec3 F0){return F0+(1.0-F0)*pow(1.0-hv,5.0);}\n"+
             "void main(){vec3 N=normalize(cross(dFdx(vWorld),dFdy(vWorld)));N=faceforward(N,normalize(uCamera-vWorld),N);\n"+
             "float grain=hash31(floor(vWorld*vec3(31.0,47.0,31.0)));float broad=sin(vWorld.x*2.1+sin(vWorld.z*1.7))*sin(vWorld.y*3.0+vWorld.z);\n"+
-            "vec3 albedo=uColor.rgb*(.91+.10*grain+.025*broad);\n"+
+            "vec3 albedo=uColor.rgb*(.91+.10*grain+.025*broad);\n"+\n            "if(distance(uColor.rgb,vec3(.10,.38,.48))<.08){float wave1=sin(vWorld.x*.72+uTime*1.8+sin(vWorld.z*.24));float wave2=sin(vWorld.z*1.13-uTime*1.25+vWorld.x*.18);float ripple=wave1*wave2;albedo*=.91+.10*ripple;albedo+=vec3(.025,.055,.065)*max(ripple,0.0);}\n"+
             "if(distance(uColor.rgb,vec3(.24,.32,.23))<.055){float slope=1.0-max(N.y,0.0);float high=smoothstep(5.0,17.0,vWorld.y);float radial=length(vWorld.xz);float dry=smoothstep(42.0,115.0,abs(vWorld.x)+abs(vWorld.z)*.32);float forest=1.0-smoothstep(18.0,72.0,abs(vWorld.x-(-92.0))+abs(vWorld.z+12.0)*.72);float plateau=smoothstep(48.0,105.0,vWorld.x+vWorld.z*.30);vec3 grass=mix(vec3(.19,.31,.15),vec3(.31,.35,.19),dry);grass=mix(grass,vec3(.12,.25,.13),forest*.78);grass=mix(grass,vec3(.43,.30,.16),plateau*.72);vec3 soil=mix(vec3(.30,.23,.15),vec3(.39,.25,.14),plateau);vec3 stone=mix(vec3(.34,.35,.32),vec3(.43,.36,.27),plateau);albedo=mix(grass,soil,smoothstep(.12,.48,slope)*.72);albedo=mix(albedo,stone,smoothstep(.38,.72,slope)*.82);albedo=mix(albedo,vec3(.43,.43,.40),high*.48);albedo*=.91+.10*grain+.025*broad;}\n"+
             "float rough=clamp(uRoughness+.08*(grain-.5),.08,.98);\n"+
             "vec3 V=normalize(uCamera-vWorld);vec3 F0=mix(vec3(.04),albedo,uMetallic);vec3 Lo=vec3(0.0);\n"+
@@ -42,11 +42,11 @@ final class GameRenderer implements GLSurfaceView.Renderer {
             "vec3 spec=(D*G*F)/max(4.0*nv*nl,.001);vec3 kd=(vec3(1.0)-F)*(1.0-uMetallic);\n"+
             "Lo+=(kd*albedo/PI+spec)*vec3(3.4,3.25,2.95)*nl;vec3 fillDir=normalize(vec3(.55,.35,-.6));float fill=max(dot(N,fillDir),0.0);\n"+
             "Lo+=albedo*vec3(.22,.28,.32)*fill*(1.0-uMetallic*.55);vec3 color=albedo*vec3(.19,.23,.25)+Lo;\n"+
-            "color=color/(color+vec3(1.0));color=pow(color,vec3(1.0/2.2));fragColor=vec4(color,uColor.a);}";
+            "color=color/(color+vec3(1.0));color=pow(color,vec3(1.0/2.2));float fog=smoothstep(95.0,285.0,length(uCamera-vWorld));vec3 sky=mix(vec3(.47,.61,.70),vec3(.68,.72,.73),clamp(vWorld.y*.012+.35,0.0,1.0));color=mix(color,sky,fog*.78);fragColor=vec4(color,uColor.a);}";
         int v=shader(GLES30.GL_VERTEX_SHADER,vs), f=shader(GLES30.GL_FRAGMENT_SHADER,fs); program=GLES30.glCreateProgram(); GLES30.glAttachShader(program,v); GLES30.glAttachShader(program,f); GLES30.glLinkProgram(program);
         int[] linked={0};GLES30.glGetProgramiv(program,GLES30.GL_LINK_STATUS,linked,0);if(linked[0]==0)throw new RuntimeException("Falha no shader PBR: "+GLES30.glGetProgramInfoLog(program));
         mvpLoc=GLES30.glGetUniformLocation(program,"uMVP"); colorLoc=GLES30.glGetUniformLocation(program,"uColor");
-        metallicLoc=GLES30.glGetUniformLocation(program,"uMetallic");roughnessLoc=GLES30.glGetUniformLocation(program,"uRoughness");cameraLoc=GLES30.glGetUniformLocation(program,"uCamera");
+        metallicLoc=GLES30.glGetUniformLocation(program,"uMetallic");roughnessLoc=GLES30.glGetUniformLocation(program,"uRoughness");cameraLoc=GLES30.glGetUniformLocation(program,"uCamera");timeLoc=GLES30.glGetUniformLocation(program,"uTime");
         float[] data=buildTerrain(); vertexCount=data.length/3;
         ByteBuffer bb=ByteBuffer.allocateDirect(data.length*4).order(ByteOrder.nativeOrder()); vertices=bb.asFloatBuffer(); vertices.put(data).position(0);
     }
@@ -67,7 +67,7 @@ final class GameRenderer implements GLSurfaceView.Renderer {
         float dx=(float)Math.sin(lookYaw)*(float)Math.cos(lookPitch),dy=(float)Math.sin(lookPitch),dz=-(float)Math.cos(lookYaw)*(float)Math.cos(lookPitch);
         Matrix.setLookAtM(view,0,eyeX,eyeY,eyeZ,eyeX+dx,eyeY+dy,eyeZ+dz,0,1,0);Matrix.multiplyMM(vp,0,projection,0,view,0);
         GLES30.glClear(GLES30.GL_COLOR_BUFFER_BIT|GLES30.GL_DEPTH_BUFFER_BIT);GLES30.glUseProgram(program);
-        GLES30.glUniform3f(cameraLoc,eyeX,eyeY,eyeZ);
+        GLES30.glUniform3f(cameraLoc,eyeX,eyeY,eyeZ);GLES30.glUniform1f(timeLoc,now/1000000000f);
         Matrix.setIdentityM(model,0);System.arraycopy(vp,0,mvp,0,16);GLES30.glUniformMatrix4fv(mvpLoc,1,false,mvp,0);
         setMaterial(.24f,.32f,.23f);GLES30.glEnableVertexAttribArray(0);GLES30.glVertexAttribPointer(0,3,GLES30.GL_FLOAT,false,0,vertices);GLES30.glDrawArrays(GLES30.GL_TRIANGLES,0,vertexCount);
 

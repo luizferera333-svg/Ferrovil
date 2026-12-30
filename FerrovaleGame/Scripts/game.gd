@@ -10,12 +10,35 @@ var inventory := {"Ferro": 0, "Cobre": 0, "Pedra": 0, "Lingote": 0, "Placa": 0, 
 var machines: Array[Node3D] = []
 var world_time := 0.0
 var ore_nodes: Array[StaticBody3D] = []
+var startup_label: Label
 
 func _ready() -> void:
+	_show_startup_status("FERROVALE\nIniciando...")
+	_show_startup_status("FERROVALE\nCarregando mundo...")
 	_build_world()
+	_show_startup_status("FERROVALE\nCriando jogador...")
 	_build_player()
+	_show_startup_status("FERROVALE\nMontando fábrica...")
 	_build_factory()
+	_show_startup_status("FERROVALE\nCriando controles...")
 	_build_ui()
+	_show_startup_status("FERROVALE\nInicializado. Toque e aguarde.")
+
+func _show_startup_status(value: String) -> void:
+	if startup_label == null:
+		var diagnostic_layer := CanvasLayer.new()
+		diagnostic_layer.layer = 100
+		add_child(diagnostic_layer)
+		startup_label = Label.new()
+		startup_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+		startup_label.position = Vector2(-230, -55)
+		startup_label.size = Vector2(460, 110)
+		startup_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		startup_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		startup_label.add_theme_font_size_override("font_size", 28)
+		startup_label.add_theme_color_override("font_color", Color.WHITE)
+		diagnostic_layer.add_child(startup_label)
+	startup_label.text = value
 
 func _process(delta: float) -> void:
 	world_time += delta

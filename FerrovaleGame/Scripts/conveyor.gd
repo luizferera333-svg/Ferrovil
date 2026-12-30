@@ -28,7 +28,9 @@ func _process(delta: float) -> void:
 	var interval_multiplier: float = 1.0
 	var game_root := get_parent()
 	if game_root != null:
-		interval_multiplier = float(game_root.get("conveyor_interval_multiplier"))
+		var multiplier_value: Variant = game_root.get("conveyor_interval_multiplier")
+		if multiplier_value is float or multiplier_value is int:
+			interval_multiplier = maxf(float(multiplier_value), 0.05)
 	if transfer_clock >= transfer_interval * interval_multiplier:
 		transfer_clock = 0.0
 		_transfer_one_item()

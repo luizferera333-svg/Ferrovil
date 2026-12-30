@@ -18,6 +18,7 @@ var selected_machine := ""
 var build_rotation := 0.0
 var conveyor_start := Vector3.ZERO
 var conveyor_start_set := false
+var research_panel: Panel
 
 func setup(game_ref, player_ref) -> void:
 	game = game_ref
@@ -117,6 +118,51 @@ func setup(game_ref, player_ref) -> void:
 	save_button.pressed.connect(_save_game)
 	var load_button := _make_button(root, "CARREGAR", Vector2(1105, 18), Vector2(145, 52))
 	load_button.pressed.connect(_load_game)
+	var research_button := _make_button(root, "PESQUISA", Vector2(810, 18), Vector2(145, 52))
+	research_button.pressed.connect(_toggle_research)
+	_build_research_panel(root)
+
+func _build_research_panel(root: Control) -> void:
+	research_panel = Panel.new()
+	research_panel.position = Vector2(390, 180)
+	research_panel.size = Vector2(500, 360)
+	research_panel.visible = false
+	research_panel.mouse_filter = Control.MOUSE_FILTER_STOP
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.035, 0.055, 0.07, 0.97)
+	style.border_color = Color(0.15, 0.75, 0.95)
+	style.set_border_width_all(3)
+	style.set_corner_radius_all(12)
+	research_panel.add_theme_stylebox_override("panel", style)
+	root.add_child(research_panel)
+	var title := Label.new()
+	title.text = "CENTRO DE PESQUISA"
+	title.position = Vector2(20, 12)
+	title.add_theme_font_size_override("font_size", 22)
+	research_panel.add_child(title)
+	var entries := [
+		["metalurgia", "METALURGIA | 5 Lingotes + 3 Cobre"],
+		["perfuracao", "PERFURAÇÃO | 6 Ferro + 2 Placas"],
+		["eficiencia", "EFICIÊNCIA | 4 Placas + 2 Hastes"],
+		["logistica", "LOGÍSTICA | 4 Lingotes + 4 Cobre"],
+		["combustao", "COMBUSTÃO | 5 Biomassa + 3 Lingotes"]
+	]
+	for i in range(entries.size()):
+		var item: Array = entries[i]
+		var button := _make_button(research_panel, str(item[1]), Vector2(20, 52 + i * 48), Vector2(460, 42))
+		button.pressed.connect(func(): _research(str(item[0])))
+	var close := _make_button(research_panel, "FECHAR", Vector2(350, 302), Vector2(130, 42))
+	close.pressed.connect(func(): research_panel.visible = false)
+
+func _toggle_research() -> void:
+	research_panel.visible = not research_panel.visible
+	build_panel.visible = false
+	selected_machine = ""
+	game.set_build_preview(Vector3.ZERO, 0.0, false)
+	message.text = "Pesquise tecnologias para melhorar sua fábrica."
+
+func _research(technology: String) -> void:
+	message.text = game.research_technology(technology)
 
 func _make_button(root: Control, caption: String, pos: Vector2, button_size: Vector2) -> Button:
 	var b := Button.new()

@@ -6,9 +6,10 @@ const UI_SCRIPT = preload("res://Scripts/game_ui.gd")
 
 var player: CharacterBody3D
 var ui
-var inventory := {"Ferro": 0, "Cobre": 0, "Pedra": 0}
+var inventory := {"Ferro": 0, "Cobre": 0, "Pedra": 0, "Lingote": 0, "Placa": 0, "Haste": 0}
 var machines: Array[Node3D] = []
 var world_time := 0.0
+var ore_nodes: Array[StaticBody3D] = []
 
 func _ready() -> void:
 	_build_world()
@@ -49,6 +50,11 @@ func _build_world() -> void:
 	for i in range(18):
 		var p := Vector3(randf_range(-65, 65), 0, randf_range(-65, 65))
 		_rock(p, randf_range(1.2, 2.8))
+	_add_ore_node("Ferro", Vector3(-12, 0, -5), Color(0.55, 0.25, 0.12))
+	_add_ore_node("Ferro", Vector3(-16, 0, -8), Color(0.55, 0.25, 0.12))
+	_add_ore_node("Cobre", Vector3(13, 0, 8), Color(0.78, 0.38, 0.16))
+	_add_ore_node("Cobre", Vector3(17, 0, 11), Color(0.78, 0.38, 0.16))
+	_add_ore_node("Pedra", Vector3(4, 0, 15), Color(0.42, 0.45, 0.47))
 
 func _build_player() -> void:
 	player = CharacterBody3D.new()
@@ -57,9 +63,9 @@ func _build_player() -> void:
 	add_child(player)
 
 func _build_factory() -> void:
-	_machine("Extratora de minério", Vector3(0, 0, -10), Color(0.82, 0.42, 0.12), "Ferro")
-	_machine("Fundição industrial", Vector3(9, 0, -10), Color(0.34, 0.42, 0.49), "Lingote")
-	_machine("Montadora", Vector3(18, 0, -10), Color(0.16, 0.48, 0.62), "Peça")
+	_machine("Fundição industrial", Vector3(0, 0, -10), Color(0.34, 0.42, 0.49), "Lingote", {"Ferro": 3}, 4.0)
+	_machine("Construtora", Vector3(9, 0, -10), Color(0.16, 0.48, 0.62), "Placa", {"Lingote": 2}, 5.0)
+	_machine("Montadora", Vector3(18, 0, -10), Color(0.22, 0.38, 0.52), "Haste", {"Lingote": 1, "Cobre": 1}, 6.0)
 	_conveyor(Vector3(4.5, 0.65, -10), 9.0)
 	_conveyor(Vector3(13.5, 0.65, -10), 9.0)
 	_box("Plataforma industrial", Vector3(9, -0.05, -10), Vector3(30, 0.2, 12), Color(0.16, 0.18, 0.20))
@@ -92,7 +98,7 @@ func _box(label: String, pos: Vector3, size: Vector3, color: Color) -> MeshInsta
 	return mesh
 
 func _tree(pos: Vector3) -> void:
-	var trunk := _box("Tronco", pos + Vector3(0, 1.3, 0), Vector3(0.65, 2.6, 0.65), Color(0.25, 0.14, 0.08))
+	_box("Tronco", pos + Vector3(0, 1.3, 0), Vector3(0.65, 2.6, 0.65), Color(0.25, 0.14, 0.08))
 	var crown := MeshInstance3D.new()
 	var m := SphereMesh.new()
 	m.radius = 2.0
@@ -116,18 +122,67 @@ func _rock(pos: Vector3, radius: float) -> void:
 	rock.material_override = mat
 	add_child(rock)
 
-func _machine(label: String, pos: Vector3, color: Color, output: String) -> void:
+func _add_ore_node(resource: String, pos: Vector3, color: Color) -> void:
+	var node := StaticBody3D.new()
+	node.name = "Jazida_" + resource
+	node.position = pos
+	node.set_meta("resource", resource)
+	node.set_meta("remaining", 30)
+	var visual := MeshInstance3D.new()
+	var mesh := SphereMesh.new()
+	mesh.radius = 1.25
+	mesh.height = 1.45
+	visual.mesh = mesh
+	visual.scale = Vector3(1.35, 0.65, 1.15)
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = color
+	mat.metallic = 0.35
+	mat.roughness = 0.72
+	visual.material_override = mat
+	node.add_child(visual)
+	var collision := CollisionShape3D.new()
+	var shape := SphereShape3D.new()
+	shape.radius = 1.4
+	collision.shape = shape
+	node.add_child(collision)
+	add_child(node)
+	ore_nodes.append(node)
+
+func mine_nearest_node() -> String:
+	var from := player.camera.global_position
+	var to := from + (-player.camera.global_transform.basis.z * 5.0)
+	var query := PhysicsRayQueryParameters3D.create(from, to)
+	query.exclude = [player.get_rid()]
+	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	if hit.is_empty():
+		return "Mire em uma jazida a até 5 metros."
+	var target = hit.collider
+	if not target.has_meta("resource"):
+		return "Nenhuma jazida nesse ponto."
+	var resource: String = target.get_meta("resource")
+	var remaining: int = target.get_meta("remaining")
+	if remaining <= 0:
+		return "Esta jazida está esgotada."
+	inventory[resource] += 1
+	remaining -= 1
+	target.set_meta("remaining", remaining)
+	if remaining == 0:
+		target.queue_free()
+	return "Coletado: 1 " + resource + " (" + str(remaining) + " restantes)."
+
+func _machine(label: String, pos: Vector3, color: Color, output: String, inputs: Dictionary, cycle: float) -> void:
 	var m := Node3D.new()
 	m.set_script(MACHINE_SCRIPT)
 	m.machine_name = label
 	m.output_resource = output
+	m.input_resources = inputs
+	m.cycle_seconds = cycle
 	m.position = pos
 	add_child(m)
 	m.build(color)
 	machines.append(m)
 
 func _conveyor(pos: Vector3, length: float) -> void:
-	var belt := _box("Esteira transportadora", pos, Vector3(length, 0.35, 1.8), Color(0.08, 0.09, 0.10))
+	_box("Esteira transportadora", pos, Vector3(length, 0.35, 1.8), Color(0.08, 0.09, 0.10))
 	for i in range(9):
-		var roller := _box("Rolo", pos + Vector3(-length * 0.45 + i * length / 8.0, 0.23, 0), Vector3(0.22, 0.18, 2.0), Color(0.42, 0.44, 0.45))
-		roller.rotation_degrees.z = 0
+		_box("Rolo", pos + Vector3(-length * 0.45 + i * length / 8.0, 0.23, 0), Vector3(0.22, 0.18, 2.0), Color(0.42, 0.44, 0.45))

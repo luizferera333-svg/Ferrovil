@@ -291,6 +291,49 @@ func _machine(label: String, pos: Vector3, color: Color, output: String, inputs:
 	m.build(color)
 	machines.append(m)
 
+func place_machine(machine_type: String, world_position: Vector3) -> String:
+	var label := ""
+	var color := Color.WHITE
+	var output := ""
+	var inputs: Dictionary = {}
+	var cycle := 5.0
+	var cost: Dictionary = {}
+	match machine_type:
+		"Fundição":
+			label = "Fundição industrial"
+			color = Color(0.34, 0.42, 0.49)
+			output = "Lingote"
+			inputs = {"Ferro": 3}
+			cycle = 4.0
+			cost = {"Ferro": 5, "Pedra": 3}
+		"Construtora":
+			label = "Construtora"
+			color = Color(0.16, 0.48, 0.62)
+			output = "Placa"
+			inputs = {"Lingote": 2}
+			cost = {"Ferro": 8, "Cobre": 2}
+		"Montadora":
+			label = "Montadora"
+			color = Color(0.22, 0.38, 0.52)
+			output = "Haste"
+			inputs = {"Placa": 1, "Cobre": 1}
+			cost = {"Ferro": 10, "Cobre": 5}
+		_:
+			return "Construção desconhecida."
+	for resource in cost:
+		if int(inventory.get(resource, 0)) < int(cost[resource]):
+			return "Recursos insuficientes: precisa de %d %s e %d %s." % [int(cost.get("Ferro", 0)), "Ferro", int(cost.get("Cobre", 0)), "Cobre"]
+	for existing in machines:
+		if existing.global_position.distance_to(world_position) < 5.0:
+			return "Espaço ocupado. Afaste-se pelo menos 5 metros de outra máquina."
+	for extractor in extractors:
+		if extractor.global_position.distance_to(world_position) < 4.0:
+			return "Não é possível construir sobre uma mineradora."
+	for resource in cost:
+		inventory[resource] = int(inventory.get(resource, 0)) - int(cost[resource])
+	_machine(label, world_position, color, output, inputs, cycle)
+	return label + " construída com sucesso."
+
 func _conveyor(pos: Vector3, length: float) -> Node3D:
 	var belt := Node3D.new()
 	belt.name = "Esteira transportadora"

@@ -42,7 +42,8 @@ final class GameRenderer implements GLSurfaceView.Renderer {
             "float D=distributionGGX(N,H,rough);float G=geometrySchlick(nv,rough)*geometrySchlick(nl,rough);vec3 F=fresnelSchlick(max(dot(H,V),0.0),F0);\n"+
             "vec3 spec=(D*G*F)/max(4.0*nv*nl,.001);vec3 kd=(vec3(1.0)-F)*(1.0-uMetallic);\n"+
             "Lo+=(kd*albedo/PI+spec)*vec3(3.4,3.25,2.95)*nl;vec3 fillDir=normalize(vec3(.55,.35,-.6));float fill=max(dot(N,fillDir),0.0);\n"+
-            "Lo+=albedo*mix(vec3(.13,.17,.20),vec3(.30,.36,.40),clamp(N.y*.5+.5,0.0,1.0))*fill*(1.0-uMetallic*.55);vec3 color=albedo*mix(vec3(.13,.16,.19),vec3(.25,.31,.35),clamp(N.y*.5+.5,0.0,1.0))+Lo;\n"+
+            "float horizonOcclusion=1.0-smoothstep(.12,.82,N.y);float groundOcclusion=1.0-smoothstep(-1.5,5.5,vWorld.y);float creviceShade=1.0-.20*horizonOcclusion-.10*groundOcclusion;\n"+
+            "Lo+=albedo*mix(vec3(.13,.17,.20),vec3(.30,.36,.40),clamp(N.y*.5+.5,0.0,1.0))*fill*(1.0-uMetallic*.55);vec3 color=(albedo*mix(vec3(.13,.16,.19),vec3(.25,.31,.35),clamp(N.y*.5+.5,0.0,1.0))+Lo)*creviceShade;\n"+
             "color=color/(color+vec3(1.0));color=pow(color,vec3(1.0/2.2));float fog=smoothstep(95.0,285.0,length(uCamera-vWorld));vec3 sky=mix(vec3(.47,.61,.70),vec3(.68,.72,.73),clamp(vWorld.y*.012+.35,0.0,1.0));color=mix(color,sky,fog*.78);fragColor=vec4(color,uColor.a);}";
         int v=shader(GLES30.GL_VERTEX_SHADER,vs), f=shader(GLES30.GL_FRAGMENT_SHADER,fs); program=GLES30.glCreateProgram(); GLES30.glAttachShader(program,v); GLES30.glAttachShader(program,f); GLES30.glLinkProgram(program);
         int[] linked={0};GLES30.glGetProgramiv(program,GLES30.GL_LINK_STATUS,linked,0);if(linked[0]==0)throw new RuntimeException("Falha no shader PBR: "+GLES30.glGetProgramInfoLog(program));

@@ -10,6 +10,8 @@ var ui
 var inventory := {"Ferro": 0, "Cobre": 0, "Pedra": 0, "Lingote": 0, "Placa": 0, "Haste": 0}
 var machines: Array[Node3D] = []
 var world_time := 0.0
+var power_capacity := 40.0
+var power_used := 0.0
 var ore_nodes: Array[StaticBody3D] = []
 var startup_label: Label
 
@@ -43,6 +45,7 @@ func _show_startup_status(value: String) -> void:
 
 func _process(delta: float) -> void:
 	world_time += delta
+	power_used = 0.0
 	for machine in machines:
 		if is_instance_valid(machine):
 			machine.process_machine(delta, self)
@@ -90,6 +93,7 @@ func _build_factory() -> void:
 	_machine("Fundição industrial", Vector3(0, 0, -10), Color(0.34, 0.42, 0.49), "Lingote", {"Ferro": 3}, 4.0)
 	_machine("Construtora", Vector3(9, 0, -10), Color(0.16, 0.48, 0.62), "Placa", {"Lingote": 2}, 5.0)
 	_machine("Montadora", Vector3(18, 0, -10), Color(0.22, 0.38, 0.52), "Haste", {"Lingote": 1, "Cobre": 1}, 6.0)
+	_build_generator(Vector3(-7, 0, -10))
 	var smelter := machines[0]
 	var constructor := machines[1]
 	var assembler := machines[2]
@@ -102,6 +106,49 @@ func _build_factory() -> void:
 	belt_two.destination_machine = assembler
 	belt_two.resource_name = "Placa"
 	_box("Plataforma industrial", Vector3(9, -0.05, -10), Vector3(30, 0.2, 12), Color(0.16, 0.18, 0.20))
+
+func _build_generator(pos: Vector3) -> void:
+	var generator := Node3D.new()
+	generator.name = "Gerador a biomassa"
+	generator.position = pos
+	add_child(generator)
+	_generator_box(generator, "Base do gerador", Vector3(0, 0.2, 0), Vector3(4.2, 0.4, 3.8), Color(0.07, 0.09, 0.11))
+	_generator_box(generator, "Carcaça", Vector3(0, 1.5, 0), Vector3(3.4, 2.4, 2.8), Color(0.22, 0.29, 0.33))
+	_generator_box(generator, "Painel laranja", Vector3(0, 1.6, -1.43), Vector3(2.7, 1.2, 0.08), Color(0.95, 0.31, 0.055))
+	_generator_box(generator, "Grade frontal", Vector3(0, 1.6, -1.5), Vector3(1.8, 0.75, 0.05), Color(0.08, 0.11, 0.13))
+	for x in [-1.1, 1.1]:
+		var pipe := MeshInstance3D.new()
+		var cylinder := CylinderMesh.new()
+		cylinder.top_radius = 0.18
+		cylinder.bottom_radius = 0.18
+		cylinder.height = 1.8
+		pipe.mesh = cylinder
+		pipe.position = Vector3(x, 2.9, 0.7)
+		var mat := StandardMaterial3D.new()
+		mat.albedo_color = Color(0.72, 0.75, 0.78)
+		mat.metallic = 0.8
+		pipe.material_override = mat
+		generator.add_child(pipe)
+	var label := Label3D.new()
+	label.text = "GERADOR | 40 MW"
+	label.position = Vector3(0, 3.25, -1.6)
+	label.font_size = 24
+	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	generator.add_child(label)
+
+func _generator_box(parent: Node3D, part_name: String, pos: Vector3, size: Vector3, color: Color) -> void:
+	var part := MeshInstance3D.new()
+	part.name = part_name
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	part.mesh = mesh
+	part.position = pos
+	var material := StandardMaterial3D.new()
+	material.albedo_color = color
+	material.metallic = 0.65
+	material.roughness = 0.4
+	part.material_override = material
+	parent.add_child(part)
 
 func _build_ui() -> void:
 	ui = CanvasLayer.new()

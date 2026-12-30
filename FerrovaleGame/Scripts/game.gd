@@ -25,6 +25,7 @@ func _ready() -> void:
 	_build_player()
 	_show_startup_status("FERROVALE\nMontando fábrica...")
 	_build_factory()
+	load_game()
 	_show_startup_status("FERROVALE\nCriando controles...")
 	_build_ui()
 	_show_startup_status("FERROVALE\nInicializado. Toque e aguarde.")
@@ -298,3 +299,55 @@ func _conveyor(pos: Vector3, length: float) -> Node3D:
 	belt.belt_length = length
 	add_child(belt)
 	return belt
+
+func save_game() -> bool:
+	var save := ConfigFile.new()
+	save.set_value("player", "position", player.global_position)
+	save.set_value("inventory", "items", inventory)
+	var machine_states: Array[Dictionary] = []
+	for machine in machines:
+		machine_states.append({
+			"input_buffer": machine.input_buffer.duplicate(),
+			"output_buffer": machine.output_buffer,
+			"progress": machine.progress
+		})
+	save.set_value("factory", "machines", machine_states)
+	var extractor_states: Array[Dictionary] = []
+	for extractor in extractors:
+		extractor_states.append({
+			"output_buffer": extractor.output_buffer,
+			"extraction_clock": extractor.extraction_clock,
+			"remaining": int(extractor.deposit.get_meta("remaining", 0)) if is_instance_valid(extractor.deposit) else 0
+		})
+	save.set_value("factory", "extractors", extractor_states)
+	return save.save("user://ferrovale_save.cfg") == OK
+
+func load_game() -> bool:
+	var save := ConfigFile.new()
+	if save.load("user://ferrovale_save.cfg") != OK:
+		return false
+	var saved_inventory: Variant = save.get_value("inventory", "items", null)
+	if saved_inventory is Dictionary:
+		for resource in inventory:
+			inventory[resource] = int(saved_inventory.get(resource, 0))
+	var saved_position: Variant = save.get_value("player", "position", null)
+	if saved_position is Vector3:
+		player.global_position = saved_position
+	var machine_states: Variant = save.get_value("factory", "machines", [])
+	if machine_states is Array:
+		for i in range(mini(machine_states.size(), machines.size())):
+			var state: Variant = machine_states[i]
+			if state is Dictionary:
+				machines[i].input_buffer = state.get("input_buffer", {}).duplicate()
+				machines[i].output_buffer = int(state.get("output_buffer", 0))
+				machines[i].progress = float(state.get("progress", 0.0))
+	var extractor_states: Variant = save.get_value("factory", "extractors", [])
+	if extractor_states is Array:
+		for i in range(mini(extractor_states.size(), extractors.size())):
+			var state: Variant = extractor_states[i]
+			if state is Dictionary:
+				extractors[i].output_buffer = int(state.get("output_buffer", 0))
+				extractors[i].extraction_clock = float(state.get("extraction_clock", 0.0))
+				if is_instance_valid(extractors[i].deposit):
+					extractors[i].deposit.set_meta("remaining", int(state.get("remaining", 30)))
+	return true

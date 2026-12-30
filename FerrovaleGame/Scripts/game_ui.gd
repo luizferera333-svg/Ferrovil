@@ -101,8 +101,14 @@ func setup(game_ref, player_ref) -> void:
 	constructor_button.pressed.connect(func(): _select_machine("Construtora"))
 	var assembler_button := _make_button(build_panel, "MONTADORA | 10 Ferro + 5 Cobre", Vector2(20, 179), Vector2(460, 48))
 	assembler_button.pressed.connect(func(): _select_machine("Montadora"))
-	var conveyor_button := _make_button(build_panel, "ESTEIRA | conectar duas máquinas", Vector2(20, 235), Vector2(460, 48))
+	var conveyor_button := _make_button(build_panel, "ESTEIRA | conectar duas máquinas", Vector2(20, 235), Vector2(460, 42))
 	conveyor_button.pressed.connect(func(): _select_machine("Esteira"))
+	var winder_button := _make_button(build_panel, "BOBINADORA | 7 Ferro + 6 Cobre", Vector2(20, 280), Vector2(460, 42))
+	winder_button.pressed.connect(func(): _select_machine("Bobinadora"))
+	var press_button := _make_button(build_panel, "PRENSA | 9 Ferro + 4 Pedra", Vector2(20, 325), Vector2(220, 42))
+	press_button.pressed.connect(func(): _select_machine("Prensa"))
+	var gear_button := _make_button(build_panel, "ENGRENAGENS | 12 Ferro + 6 Cobre", Vector2(250, 325), Vector2(230, 42))
+	gear_button.pressed.connect(func(): _select_machine("Fábrica de engrenagens"))
 	placement_button = _make_button(build_panel, "MARCAR PONTO", Vector2(20, 300), Vector2(285, 45))
 	placement_button.disabled = true
 	placement_button.pressed.connect(_place_selected_machine)
@@ -114,6 +120,8 @@ func setup(game_ref, player_ref) -> void:
 	cancel_place_button.pressed.connect(_cancel_build)
 	var close_button := _make_button(build_panel, "FECHAR", Vector2(320, 300), Vector2(160, 45))
 	close_button.pressed.connect(func(): build_panel.visible = false)
+	var collect_button := _make_button(root, "RECOLHER", Vector2(650, 18), Vector2(145, 52))
+	collect_button.pressed.connect(_collect_outputs)
 	var save_button := _make_button(root, "SALVAR", Vector2(970, 18), Vector2(125, 52))
 	save_button.pressed.connect(_save_game)
 	var load_button := _make_button(root, "CARREGAR", Vector2(1105, 18), Vector2(145, 52))
@@ -225,6 +233,9 @@ func _update_joystick(pos: Vector2) -> void:
 
 func _collect() -> void:
 	message.text = game.mine_nearest_node()
+
+func _collect_outputs() -> void:
+	message.text = game.collect_machine_outputs()
 
 func _build_machine() -> void:
 	build_panel.visible = not build_panel.visible

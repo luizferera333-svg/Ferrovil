@@ -43,6 +43,7 @@ func _ready() -> void:
 	_show_startup_status("FERROVALE\nMontando fábrica...")
 	_build_factory()
 	load_game()
+	_ensure_player_inside_world(true)
 	_show_startup_status("FERROVALE\nCriando controles...")
 	_build_ui()
 	_show_startup_status("FERROVALE\nInicializado. Toque e aguarde.")
@@ -96,6 +97,7 @@ func _show_startup_status(value: String) -> void:
 
 func _process(delta: float) -> void:
 	world_time += delta
+	_ensure_player_inside_world(false)
 	power_capacity = 0.0
 	if generator != null and int(inventory.get("Biomassa", 0)) > 0:
 		generator_fuel_clock += delta
@@ -115,6 +117,19 @@ func _process(delta: float) -> void:
 	for machine in machines:
 		if is_instance_valid(machine):
 			machine.process_machine(delta, self)
+
+
+func _ensure_player_inside_world(force_safe_spawn: bool) -> void:
+	if not is_instance_valid(player):
+		return
+	var pos := player.global_position
+	var outside := absf(pos.x) > 202.0 or absf(pos.z) > 202.0 or pos.y < -8.0 or pos.y > 100.0
+	if force_safe_spawn and (outside or Vector2(pos.x, pos.z).length() > 195.0):
+		outside = true
+	if outside:
+		player.global_position = Vector3(0.0, 3.0, 8.0)
+		player.velocity = Vector3.ZERO
+		player.reset_physics_interpolation()
 
 func _build_world() -> void:
 	var env := WorldEnvironment.new()

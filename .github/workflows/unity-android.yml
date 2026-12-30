@@ -1,0 +1,27 @@
+name: Ferrovale Unity Android
+on:
+  workflow_dispatch:
+jobs:
+  build:
+    name: Build Android APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Build with Unity
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        with:
+          projectPath: UnityProject
+          targetPlatform: Android
+          buildName: Ferrovale
+          buildsPath: build
+          buildMethod: GenerateFerrovaleScene.PrepareForBuild
+          androidAppBundle: false
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Ferrovale-Unity-APK
+          path: build/**/*.apk
+          if-no-files-found: error

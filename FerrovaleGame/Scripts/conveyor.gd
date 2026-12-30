@@ -25,7 +25,7 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	elapsed += delta
 	transfer_clock += delta
-	if transfer_clock >= transfer_interval:
+	if transfer_clock >= transfer_interval * float(get_parent().conveyor_interval_multiplier if get_parent() != null and "conveyor_interval_multiplier" in get_parent() else 1.0):
 		transfer_clock = 0.0
 		_transfer_one_item()
 	for i in range(items.size()):

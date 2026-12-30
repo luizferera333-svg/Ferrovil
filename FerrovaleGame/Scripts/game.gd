@@ -4,11 +4,13 @@ const PLAYER_SCRIPT = preload("res://Scripts/player.gd")
 const MACHINE_SCRIPT = preload("res://Scripts/machine.gd")
 const UI_SCRIPT = preload("res://Scripts/game_ui.gd")
 const CONVEYOR_SCRIPT = preload("res://Scripts/conveyor.gd")
+const EXTRACTOR_SCRIPT = preload("res://Scripts/extractor.gd")
 
 var player: CharacterBody3D
 var ui
 var inventory := {"Ferro": 0, "Cobre": 0, "Pedra": 0, "Lingote": 0, "Placa": 0, "Haste": 0}
 var machines: Array[Node3D] = []
+var extractors: Array[Node3D] = []
 var world_time := 0.0
 var power_capacity := 40.0
 var power_used := 0.0
@@ -46,6 +48,9 @@ func _show_startup_status(value: String) -> void:
 func _process(delta: float) -> void:
 	world_time += delta
 	power_used = 0.0
+	for extractor in extractors:
+		if is_instance_valid(extractor):
+			extractor.process_extractor(delta, self)
 	for machine in machines:
 		if is_instance_valid(machine):
 			machine.process_machine(delta, self)
@@ -97,6 +102,12 @@ func _build_factory() -> void:
 	var smelter := machines[0]
 	var constructor := machines[1]
 	var assembler := machines[2]
+	var iron_extractor := _build_extractor(Vector3(-12, 0, -5), ore_nodes[0])
+	var mining_belt := _conveyor(Vector3(-6, 0.65, -7.5), 13.0)
+	mining_belt.rotation.y = atan2(5.0, 12.0)
+	mining_belt.source_machine = iron_extractor
+	mining_belt.destination_machine = smelter
+	mining_belt.resource_name = "Ferro"
 	var belt_one := _conveyor(Vector3(4.5, 0.65, -10), 9.0)
 	belt_one.source_machine = smelter
 	belt_one.destination_machine = constructor
@@ -106,6 +117,16 @@ func _build_factory() -> void:
 	belt_two.destination_machine = assembler
 	belt_two.resource_name = "Placa"
 	_box("Plataforma industrial", Vector3(9, -0.05, -10), Vector3(30, 0.2, 12), Color(0.16, 0.18, 0.20))
+
+func _build_extractor(pos: Vector3, deposit: StaticBody3D) -> Node3D:
+	var extractor := Node3D.new()
+	extractor.name = "Mineradora automática de ferro"
+	extractor.set_script(EXTRACTOR_SCRIPT)
+	extractor.position = pos + Vector3(0, 0.05, 0)
+	extractor.deposit = deposit
+	add_child(extractor)
+	extractors.append(extractor)
+	return extractor
 
 func _build_generator(pos: Vector3) -> void:
 	var generator := Node3D.new()

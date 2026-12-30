@@ -19,6 +19,9 @@ var build_rotation := 0.0
 var conveyor_start := Vector3.ZERO
 var conveyor_start_set := false
 var research_panel: Panel
+var jump_button: Button
+var mine_button: Button
+var build_button: Button
 
 func setup(game_ref, player_ref) -> void:
 	game = game_ref
@@ -62,7 +65,7 @@ func setup(game_ref, player_ref) -> void:
 	root.add_child(joystick_base)
 	joystick_knob = Panel.new()
 	joystick_knob.size = Vector2(72, 72)
-	joystick_knob.position = Vector2(49, 49)
+	joystick_knob.position = (joystick_base.size - joystick_knob.size) * 0.5
 	joystick_knob.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var knob_style := StyleBoxFlat.new()
 	knob_style.bg_color = Color(0.72, 0.78, 0.82, 0.8)
@@ -72,12 +75,12 @@ func setup(game_ref, player_ref) -> void:
 	knob_style.corner_radius_bottom_right = 36
 	joystick_knob.add_theme_stylebox_override("panel", knob_style)
 	joystick_base.add_child(joystick_knob)
-	var jump := _make_button(root, "PULAR", Vector2(1120, 590), Vector2(120, 70))
-	jump.pressed.connect(func(): player.velocity.y = 6.0)
-	var mine := _make_button(root, "MINERAR", Vector2(970, 500), Vector2(130, 70))
-	mine.pressed.connect(_collect)
-	var build := _make_button(root, "FABRICA", Vector2(1120, 500), Vector2(140, 70))
-	build.pressed.connect(_build_machine)
+	jump_button = _make_button(root, "PULAR", Vector2.ZERO, Vector2(120, 70))
+	jump_button.pressed.connect(_jump)
+	mine_button = _make_button(root, "MINERAR", Vector2.ZERO, Vector2(130, 70))
+	mine_button.pressed.connect(_collect)
+	build_button = _make_button(root, "FÁBRICA", Vector2.ZERO, Vector2(140, 70))
+	build_button.pressed.connect(_build_machine)
 	build_panel = Panel.new()
 	build_panel.position = Vector2(390, 180)
 	build_panel.size = Vector2(500, 440)
@@ -184,6 +187,7 @@ func _make_button(root: Control, caption: String, pos: Vector2, button_size: Vec
 
 func _process(_delta: float) -> void:
 	screen_size = get_viewport().get_visible_rect().size
+	_layout_touch_controls()
 	if game:
 		if not selected_machine.is_empty() and selected_machine != "Esteira":
 			var forward: Vector3 = -player.global_transform.basis.z
@@ -198,6 +202,29 @@ func _process(_delta: float) -> void:
 			game.inventory["Ferro"], game.inventory["Cobre"], game.inventory["Pedra"], game.inventory["Biomassa"],
 			game.inventory["Lingote"], game.inventory["Placa"], game.inventory["Haste"], game.inventory["Fio"], game.inventory["Placa reforçada"], game.inventory["Engrenagem"]]
 		power_info.text = "ENERGIA %.0f / %.0f MW   |   BIOMASSA %d" % [game.power_used, game.power_capacity, game.inventory["Biomassa"]]
+
+func _layout_touch_controls() -> void:
+	if screen_size.x <= 0.0 or screen_size.y <= 0.0:
+		return
+	var s := minf(screen_size.x / 800.0, screen_size.y / 360.0)
+	var margin := 18.0 * s
+	var joystick_size := 132.0 * s
+	joystick_base.size = Vector2.ONE * joystick_size
+	joystick_base.position = Vector2(margin, screen_size.y - joystick_size - margin)
+	joystick_knob.size = Vector2.ONE * 58.0 * s
+	joystick_knob.position = (joystick_base.size - joystick_knob.size) * 0.5
+	var button_w := 104.0 * s
+	var button_h := 58.0 * s
+	jump_button.size = Vector2(button_w, button_h)
+	jump_button.position = Vector2(screen_size.x - button_w - margin, screen_size.y - button_h - margin)
+	mine_button.size = Vector2(button_w, button_h)
+	mine_button.position = Vector2(screen_size.x - button_w * 2.0 - margin * 1.5, screen_size.y - button_h - margin)
+	build_button.size = Vector2(button_w, button_h)
+	build_button.position = Vector2(screen_size.x - button_w - margin, screen_size.y - button_h * 2.0 - margin * 1.5)
+
+func _jump() -> void:
+	if player.is_on_floor():
+		player.velocity.y = 6.0
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:
@@ -225,11 +252,11 @@ func _input(event: InputEvent) -> void:
 
 func _update_joystick(pos: Vector2) -> void:
 	var offset := pos - joystick_origin
-	var radius := 58.0
+	var radius := joystick_base.size.x * 0.34
 	if offset.length() > radius:
 		offset = offset.normalized() * radius
 	player.joystick = Vector2(offset.x / radius, offset.y / radius)
-	joystick_knob.position = Vector2(49, 49) + offset
+	joystick_knob.position = (joystick_base.size - joystick_knob.size) * 0.5 + offset
 
 func _collect() -> void:
 	message.text = game.mine_nearest_node()

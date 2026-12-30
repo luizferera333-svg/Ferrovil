@@ -492,6 +492,11 @@ func load_game() -> bool:
 				extractors[i].extraction_clock = float(state.get("extraction_clock", 0.0))
 				if is_instance_valid(extractors[i].deposit):
 					extractors[i].deposit.set_meta("remaining", int(state.get("remaining", 30)))
+	for old_belt in free_conveyors:
+		if is_instance_valid(old_belt):
+			conveyors.erase(old_belt)
+			old_belt.queue_free()
+	free_conveyors.clear()
 	var conveyor_states: Variant = save.get_value("factory", "free_conveyors", [])
 	if conveyor_states is Array:
 		for state in conveyor_states:

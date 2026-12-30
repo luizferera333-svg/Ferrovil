@@ -3,6 +3,7 @@ extends Node3D
 const PLAYER_SCRIPT = preload("res://Scripts/player.gd")
 const MACHINE_SCRIPT = preload("res://Scripts/machine.gd")
 const UI_SCRIPT = preload("res://Scripts/game_ui.gd")
+const CONVEYOR_SCRIPT = preload("res://Scripts/conveyor.gd")
 
 var player: CharacterBody3D
 var ui
@@ -206,6 +207,9 @@ func _machine(label: String, pos: Vector3, color: Color, output: String, inputs:
 	machines.append(m)
 
 func _conveyor(pos: Vector3, length: float) -> void:
-	_box("Esteira transportadora", pos, Vector3(length, 0.35, 1.8), Color(0.08, 0.09, 0.10))
-	for i in range(9):
-		_box("Rolo", pos + Vector3(-length * 0.45 + i * length / 8.0, 0.23, 0), Vector3(0.22, 0.18, 2.0), Color(0.42, 0.44, 0.45))
+	var belt := Node3D.new()
+	belt.name = "Esteira transportadora"
+	belt.set_script(CONVEYOR_SCRIPT)
+	belt.position = pos
+	belt.belt_length = length
+	add_child(belt)

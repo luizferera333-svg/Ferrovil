@@ -46,7 +46,9 @@ func _ready() -> void:
 	_ensure_player_inside_world(true)
 	_show_startup_status("FERROVALE\nCriando controles...")
 	_build_ui()
-	_show_startup_status("FERROVALE\nInicializado. Toque e aguarde.")
+	_show_startup_status("FERROVALE\nInicializado.")
+	if is_instance_valid(startup_label):
+		startup_label.visible = false
 
 func _create_build_preview() -> void:
 	build_preview = Node3D.new()

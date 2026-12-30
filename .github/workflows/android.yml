@@ -2,11 +2,6 @@ name: Build Ferrovale Android
 
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - 'FerrovaleAndroid.zip'
-      - 'patch/**'
-      - '.github/workflows/android.yml'
 
 jobs:
   build:

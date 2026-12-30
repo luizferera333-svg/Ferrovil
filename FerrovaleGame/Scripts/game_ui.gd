@@ -19,20 +19,17 @@ func setup(game_ref, player_ref) -> void:
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(root)
-
 	info = Label.new()
 	info.position = Vector2(22, 18)
-	info.add_theme_font_size_override("font_size", 22)
+	info.add_theme_font_size_override("font_size", 20)
 	info.add_theme_color_override("font_color", Color.WHITE)
 	root.add_child(info)
-
 	message = Label.new()
-	message.text = "FERROVALE | Explore, colete e automatize"
+	message.text = "FERROVALE | Explore e colete recursos"
 	message.position = Vector2(22, 58)
 	message.add_theme_font_size_override("font_size", 16)
 	message.add_theme_color_override("font_color", Color(0.8, 0.87, 0.9))
 	root.add_child(message)
-
 	joystick_base = Panel.new()
 	joystick_base.position = Vector2(55, 475)
 	joystick_base.size = Vector2(170, 170)
@@ -50,7 +47,6 @@ func setup(game_ref, player_ref) -> void:
 	base_style.border_color = Color(0.8, 0.85, 0.9, 0.65)
 	joystick_base.add_theme_stylebox_override("panel", base_style)
 	root.add_child(joystick_base)
-
 	joystick_knob = Panel.new()
 	joystick_knob.size = Vector2(72, 72)
 	joystick_knob.position = Vector2(49, 49)
@@ -63,12 +59,11 @@ func setup(game_ref, player_ref) -> void:
 	knob_style.corner_radius_bottom_right = 36
 	joystick_knob.add_theme_stylebox_override("panel", knob_style)
 	joystick_base.add_child(joystick_knob)
-
 	var jump := _make_button(root, "PULAR", Vector2(1120, 590), Vector2(120, 70))
 	jump.pressed.connect(func(): player.velocity.y = 6.0)
-	var mine := _make_button(root, "COLETAR", Vector2(980, 500), Vector2(130, 70))
+	var mine := _make_button(root, "MINERAR", Vector2(970, 500), Vector2(130, 70))
 	mine.pressed.connect(_collect)
-	var build := _make_button(root, "CONSTRUIR", Vector2(1120, 500), Vector2(140, 70))
+	var build := _make_button(root, "FABRICA", Vector2(1120, 500), Vector2(140, 70))
 	build.pressed.connect(_build_machine)
 
 func _make_button(root: Control, caption: String, pos: Vector2, button_size: Vector2) -> Button:
@@ -84,7 +79,9 @@ func _make_button(root: Control, caption: String, pos: Vector2, button_size: Vec
 func _process(_delta: float) -> void:
 	screen_size = get_viewport().get_visible_rect().size
 	if game:
-		info.text = "FERRO %d   COBRE %d   PEDRA %d" % [game.inventory["Ferro"], game.inventory["Cobre"], game.inventory["Pedra"]]
+		info.text = "FERRO %d | COBRE %d | PEDRA %d\nLINGOTE %d | PLACA %d | HASTE %d" % [
+			game.inventory["Ferro"], game.inventory["Cobre"], game.inventory["Pedra"],
+			game.inventory["Lingote"], game.inventory["Placa"], game.inventory["Haste"]]
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:
@@ -119,12 +116,8 @@ func _update_joystick(pos: Vector2) -> void:
 	joystick_knob.position = Vector2(49, 49) + offset
 
 func _collect() -> void:
-	game.inventory["Ferro"] += 1
-	message.text = "Minério de ferro coletado."
+	message.text = game.mine_nearest_node()
 
 func _build_machine() -> void:
-	if game.inventory["Ferro"] >= 5:
-		game.inventory["Ferro"] -= 5
-		message.text = "Máquina construída: projeto inicial."
-	else:
-		message.text = "Necessário: 5 unidades de ferro."
+	message.text = "Construção livre ainda será implementada nesta etapa."
+

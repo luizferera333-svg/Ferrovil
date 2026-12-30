@@ -1,11 +1,13 @@
 extends Node3D
 
 var machine_name := "Máquina"
-var output_resource := "Ferro"
+var output_resource := "Lingote"
+var input_resources: Dictionary = {"Ferro": 3}
+var cycle_seconds := 5.0
 var progress := 0.0
-var production_rate := 1.0
-var active := true
+var active := false
 var indicator: MeshInstance3D
+var status_label: Label3D
 
 func build(color: Color) -> void:
 	var body := MeshInstance3D.new()
@@ -34,9 +36,9 @@ func build(color: Color) -> void:
 	indicator.mesh = lamp
 	indicator.position = Vector3(0, 3.0, -1.55)
 	var lm := StandardMaterial3D.new()
-	lm.albedo_color = Color(0.1, 1.0, 0.25)
+	lm.albedo_color = Color(1.0, 0.35, 0.08)
 	lm.emission_enabled = true
-	lm.emission = Color(0.05, 0.8, 0.12)
+	lm.emission = Color(0.8, 0.12, 0.02)
 	indicator.material_override = lm
 	add_child(indicator)
 	var label := Label3D.new()
@@ -45,11 +47,28 @@ func build(color: Color) -> void:
 	label.font_size = 36
 	label.modulate = Color.WHITE
 	add_child(label)
+	status_label = Label3D.new()
+	status_label.position = Vector3(0, 4.25, 0)
+	status_label.font_size = 22
+	status_label.modulate = Color(0.8, 0.9, 1.0)
+	add_child(status_label)
 
 func process_machine(delta: float, game) -> void:
+	var has_inputs := true
+	for resource in input_resources:
+		if int(game.inventory.get(resource, 0)) < int(input_resources[resource]):
+			has_inputs = false
+	active = has_inputs
 	if not active:
+		progress = 0.0
+		status_label.text = "AGUARDANDO INSUMOS"
+		indicator.material_override.albedo_color = Color(1.0, 0.35, 0.08)
 		return
-	progress += delta * production_rate
-	if progress >= 5.0:
+	for resource in input_resources:
+		game.inventory[resource] -= int(input_resources[resource]) if progress == 0.0 else 0
+	progress += delta
+	status_label.text = "PRODUZINDO %d%%" % int(progress / cycle_seconds * 100.0)
+	indicator.material_override.albedo_color = Color(0.1, 1.0, 0.25)
+	if progress >= cycle_seconds:
 		progress = 0.0
 		game.inventory[output_resource] = int(game.inventory.get(output_resource, 0)) + 1

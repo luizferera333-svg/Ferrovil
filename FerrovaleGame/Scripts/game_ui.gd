@@ -12,6 +12,9 @@ var joystick_touch := -1
 var look_touch := -1
 var last_touch := Vector2.ZERO
 var screen_size := Vector2(1280, 720)
+var build_panel: Panel
+var placement_button: Button
+var selected_machine := ""
 
 func setup(game_ref, player_ref) -> void:
 	game = game_ref
@@ -71,6 +74,34 @@ func setup(game_ref, player_ref) -> void:
 	mine.pressed.connect(_collect)
 	var build := _make_button(root, "FABRICA", Vector2(1120, 500), Vector2(140, 70))
 	build.pressed.connect(_build_machine)
+	build_panel = Panel.new()
+	build_panel.position = Vector2(390, 180)
+	build_panel.size = Vector2(500, 300)
+	build_panel.visible = false
+	build_panel.mouse_filter = Control.MOUSE_FILTER_STOP
+	var panel_style := StyleBoxFlat.new()
+	panel_style.bg_color = Color(0.035, 0.055, 0.07, 0.96)
+	panel_style.border_color = Color(0.95, 0.35, 0.06)
+	panel_style.set_border_width_all(3)
+	panel_style.set_corner_radius_all(12)
+	build_panel.add_theme_stylebox_override("panel", panel_style)
+	root.add_child(build_panel)
+	var panel_title := Label.new()
+	panel_title.text = "CONSTRUÇÃO INDUSTRIAL"
+	panel_title.position = Vector2(22, 14)
+	panel_title.add_theme_font_size_override("font_size", 22)
+	build_panel.add_child(panel_title)
+	var smelter_button := _make_button(build_panel, "FUNDIÇÃO | 5 Ferro + 3 Pedra", Vector2(20, 65), Vector2(460, 48))
+	smelter_button.pressed.connect(func(): _select_machine("Fundição"))
+	var constructor_button := _make_button(build_panel, "CONSTRUTORA | 8 Ferro + 2 Cobre", Vector2(20, 122), Vector2(460, 48))
+	constructor_button.pressed.connect(func(): _select_machine("Construtora"))
+	var assembler_button := _make_button(build_panel, "MONTADORA | 10 Ferro + 5 Cobre", Vector2(20, 179), Vector2(460, 48))
+	assembler_button.pressed.connect(func(): _select_machine("Montadora"))
+	placement_button = _make_button(build_panel, "POSICIONAR MÁQUINA", Vector2(20, 238), Vector2(285, 45))
+	placement_button.disabled = true
+	placement_button.pressed.connect(_place_selected_machine)
+	var close_button := _make_button(build_panel, "FECHAR", Vector2(320, 238), Vector2(160, 45))
+	close_button.pressed.connect(func(): build_panel.visible = false)
 	var save_button := _make_button(root, "SALVAR", Vector2(970, 18), Vector2(125, 52))
 	save_button.pressed.connect(_save_game)
 	var load_button := _make_button(root, "CARREGAR", Vector2(1105, 18), Vector2(145, 52))
@@ -130,7 +161,29 @@ func _collect() -> void:
 	message.text = game.mine_nearest_node()
 
 func _build_machine() -> void:
-	message.text = "Construção livre ainda será implementada nesta etapa."
+	build_panel.visible = not build_panel.visible
+	selected_machine = ""
+	placement_button.disabled = true
+	message.text = "Escolha uma máquina para construir."
+
+func _select_machine(machine_type: String) -> void:
+	selected_machine = machine_type
+	placement_button.disabled = false
+	message.text = machine_type + " selecionada. Toque em POSICIONAR MÁQUINA."
+
+func _place_selected_machine() -> void:
+	if selected_machine.is_empty():
+		return
+	var forward := -player.global_transform.basis.z
+	var target := player.global_position + forward * 8.0
+	target.y = 0.0
+	target.x = snappedf(target.x, 1.0)
+	target.z = snappedf(target.z, 1.0)
+	message.text = game.place_machine(selected_machine, target)
+	if message.text.ends_with("construída com sucesso."):
+		build_panel.visible = false
+		selected_machine = ""
+		placement_button.disabled = true
 
 
 func _save_game() -> void:

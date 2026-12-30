@@ -15,6 +15,7 @@ var screen_size := Vector2(1280, 720)
 var build_panel: Panel
 var placement_button: Button
 var selected_machine := ""
+var build_rotation := 0.0
 
 func setup(game_ref, player_ref) -> void:
 	game = game_ref
@@ -100,6 +101,12 @@ func setup(game_ref, player_ref) -> void:
 	placement_button = _make_button(build_panel, "POSICIONAR MÁQUINA", Vector2(20, 238), Vector2(285, 45))
 	placement_button.disabled = true
 	placement_button.pressed.connect(_place_selected_machine)
+	var rotate_button := _make_button(build_panel, "GIRAR 90°", Vector2(20, 238), Vector2(140, 45))
+	rotate_button.pressed.connect(_rotate_build)
+	placement_button.position = Vector2(170, 238)
+	placement_button.size = Vector2(180, 45)
+	var cancel_place_button := _make_button(build_panel, "CANCELAR", Vector2(360, 238), Vector2(120, 45))
+	cancel_place_button.pressed.connect(_cancel_build)
 	var close_button := _make_button(build_panel, "FECHAR", Vector2(320, 238), Vector2(160, 45))
 	close_button.pressed.connect(func(): build_panel.visible = false)
 	var save_button := _make_button(root, "SALVAR", Vector2(970, 18), Vector2(125, 52))
@@ -120,6 +127,15 @@ func _make_button(root: Control, caption: String, pos: Vector2, button_size: Vec
 func _process(_delta: float) -> void:
 	screen_size = get_viewport().get_visible_rect().size
 	if game:
+		if not selected_machine.is_empty():
+			var forward := -player.global_transform.basis.z
+			var target := player.global_position + forward * 8.0
+			target.y = 0.0
+			target.x = snappedf(target.x, 1.0)
+			target.z = snappedf(target.z, 1.0)
+			game.set_build_preview(target, build_rotation, true)
+		else:
+			game.set_build_preview(Vector3.ZERO, 0.0, false)
 		info.text = "FERRO %d | COBRE %d | PEDRA %d\nLINGOTE %d | PLACA %d | HASTE %d" % [
 			game.inventory["Ferro"], game.inventory["Cobre"], game.inventory["Pedra"],
 			game.inventory["Lingote"], game.inventory["Placa"], game.inventory["Haste"]]
@@ -171,6 +187,16 @@ func _select_machine(machine_type: String) -> void:
 	placement_button.disabled = false
 	message.text = machine_type + " selecionada. Toque em POSICIONAR MÁQUINA."
 
+func _rotate_build() -> void:
+	build_rotation = wrapf(build_rotation + PI * 0.5, 0.0, TAU)
+
+func _cancel_build() -> void:
+	selected_machine = ""
+	build_panel.visible = false
+	placement_button.disabled = true
+	game.set_build_preview(Vector3.ZERO, 0.0, false)
+	message.text = "Construção cancelada."
+
 func _place_selected_machine() -> void:
 	if selected_machine.is_empty():
 		return
@@ -179,11 +205,12 @@ func _place_selected_machine() -> void:
 	target.y = 0.0
 	target.x = snappedf(target.x, 1.0)
 	target.z = snappedf(target.z, 1.0)
-	message.text = game.place_machine(selected_machine, target)
+	message.text = game.place_machine(selected_machine, target, build_rotation)
 	if message.text.ends_with("construída com sucesso."):
 		build_panel.visible = false
 		selected_machine = ""
 		placement_button.disabled = true
+		game.set_build_preview(Vector3.ZERO, 0.0, false)
 
 
 func _save_game() -> void:

@@ -212,7 +212,8 @@ func _layout_touch_controls() -> void:
 	joystick_base.size = Vector2.ONE * joystick_size
 	joystick_base.position = Vector2(margin, screen_size.y - joystick_size - margin)
 	joystick_knob.size = Vector2.ONE * 58.0 * s
-	joystick_knob.position = (joystick_base.size - joystick_knob.size) * 0.5
+	if joystick_touch == -1:
+		joystick_knob.position = (joystick_base.size - joystick_knob.size) * 0.5
 	var button_w := 104.0 * s
 	var button_h := 58.0 * s
 	jump_button.size = Vector2(button_w, button_h)

@@ -23,6 +23,12 @@ var generator: Node3D
 var generator_fuel_clock := 0.0
 var generator_fuel_interval := 30.0
 var generator_output := 50.0
+var researched: Dictionary = {}
+var machine_cycle_multiplier := 1.0
+var machine_power_multiplier := 1.0
+var extraction_interval_multiplier := 1.0
+var extraction_power_multiplier := 1.0
+var conveyor_interval_multiplier := 1.0
 
 func _ready() -> void:
 	_create_build_preview()
@@ -446,6 +452,36 @@ func _nearest_transfer_node(point: Vector3, max_distance: float) -> Node3D:
 			nearest_distance = distance
 	return nearest
 
+
+func research_technology(technology: String) -> String:
+	var costs: Dictionary = {
+		"metalurgia": {"Lingote": 5, "Cobre": 3},
+		"perfuracao": {"Ferro": 6, "Placa": 2},
+		"eficiencia": {"Placa": 4, "Haste": 2},
+		"logistica": {"Lingote": 4, "Cobre": 4},
+		"combustao": {"Biomassa": 5, "Lingote": 3}
+	}
+	if not costs.has(technology):
+		return "Pesquisa desconhecida."
+	if bool(researched.get(technology, false)):
+		return "Tecnologia já pesquisada."
+	for resource in costs[technology]:
+		if int(inventory.get(resource, 0)) < int(costs[technology][resource]):
+			return "Recursos insuficientes para esta pesquisa."
+	for resource in costs[technology]:
+		inventory[resource] = int(inventory.get(resource, 0)) - int(costs[technology][resource])
+	researched[technology] = true
+	_apply_research_effects()
+	return "Pesquisa concluída: " + technology.to_upper() + "."
+
+func _apply_research_effects() -> void:
+	machine_cycle_multiplier = 0.8 if bool(researched.get("metalurgia", false)) else 1.0
+	extraction_interval_multiplier = 0.7 if bool(researched.get("perfuracao", false)) else 1.0
+	machine_power_multiplier = 0.8 if bool(researched.get("eficiencia", false)) else 1.0
+	extraction_power_multiplier = 0.8 if bool(researched.get("eficiencia", false)) else 1.0
+	conveyor_interval_multiplier = 0.6 if bool(researched.get("logistica", false)) else 1.0
+	generator_fuel_interval = 45.0 if bool(researched.get("combustao", false)) else 30.0
+
 func save_game() -> bool:
 	var save := ConfigFile.new()
 	save.set_value("player", "position", player.global_position)
@@ -482,6 +518,7 @@ func save_game() -> bool:
 			})
 	save.set_value("factory", "free_conveyors", conveyor_states)
 	save.set_value("factory", "generator_fuel_clock", generator_fuel_clock)
+	save.set_value("research", "unlocked", researched)
 	return save.save("user://ferrovale_save.cfg") == OK
 
 func load_game() -> bool:
@@ -518,6 +555,10 @@ func load_game() -> bool:
 			old_belt.queue_free()
 	free_conveyors.clear()
 	generator_fuel_clock = float(save.get_value("factory", "generator_fuel_clock", 0.0))
+	var saved_research: Variant = save.get_value("research", "unlocked", {})
+	if saved_research is Dictionary:
+		researched = saved_research.duplicate()
+	_apply_research_effects()
 	var conveyor_states: Variant = save.get_value("factory", "free_conveyors", [])
 	if conveyor_states is Array:
 		for state in conveyor_states:
